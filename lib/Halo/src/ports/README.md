@@ -19,6 +19,7 @@ Halo состоит из двух половин.
 | `p4_lcd7` | ESP32-P4-WIFI6-Touch-LCD-7B, 1024×600 | здесь |
 | `s3_wt32sc01p` | WT32-SC01 Plus, 320×480 (плата сообщества) | здесь |
 | `s3_lcd4b` | ESP32-S3-Touch-LCD-4B, 480×480 (`-DHALO_BOARD_LCD4B`) | здесь |
+| `s3_lcd146` | ESP32-S3-Touch-LCD-1.46, круг 412×412, SPD2010 (`-DHALO_BOARD_LCD146`, плата сообщества) | здесь |
 | браузер | превью в PopkaStudio | `studio/engine/halo_web.cpp` |
 
 `esp32_common/` — не порт, а то, что одинаково у всех ESP32 и от платы не зависит: журнал, команды, трасса (`halo_core.cpp`).

@@ -1,0 +1,148 @@
+{
+  "id": "lcd146",
+  "order": 7,
+  "name": "Waveshare ESP32-S3-Touch-LCD-1.46",
+  "short": "LCD 1.46",
+  "maker": "Waveshare",
+  "title": "ESP32-S3 LCD 1.46",
+  "screen": "412 × 412, round",
+  "spec": "1.46″ round · 412 × 412",
+  "about": "A round 1.46″ LCD with touch. Community board, early support: the screen, touch and BOOT button work; sound, battery, motion sensor, clock chip and microSD are not used yet.",
+  "has": [],
+  "drawn": "round",
+  "art": "img/board-amoled175-face.webp",
+  "usb": [
+    "303A:1001"
+  ],
+  "chip": "ESP32-S3",
+  "psram": 8,
+  "flash": 16,
+  "w": 412,
+  "h": 412,
+  "shape": "round",
+  "engine": "build/lcd146",
+  "engine_defines": [
+    "HALO_BOARD_LCD146"
+  ],
+  "defines": [
+    "HALO_BOARD_LCD146"
+  ],
+  "layers": [
+    "date",
+    "clock",
+    "weather",
+    "curve",
+    "title",
+    "card",
+    "scroll",
+    "arc",
+    "city",
+    "wxicon",
+    "wxtemp",
+    "wxhilo",
+    "hourly",
+    "dots",
+    "wxscreen",
+    "display",
+    "pomodoro",
+    "agent",
+    "about",
+    "device",
+    "snkdots",
+    "snkspace",
+    "snkiso",
+    "shade",
+    "weekarc",
+    "infoline",
+    "forecast",
+    "dateframe",
+    "dotclock",
+    "sclock",
+    "stars",
+    "parrot",
+    "feels",
+    "wxdigits",
+    "wxcurve",
+    "wxbaro",
+    "wxwear",
+    "wxbuddy",
+    "wxpixel",
+    "wxweek"
+  ],
+  "without": [
+    "video",
+    "raise",
+    "pwr",
+    "shift",
+    "music",
+    "recorder",
+    "radio",
+    "steps",
+    "battery",
+    "charge",
+    "batring"
+  ],
+  "looks": {
+    "date": {
+      "size": 36
+    },
+    "clock": {
+      "size": 130
+    },
+    "weather": {
+      "scale": 0.88
+    },
+    "arc": {
+      "size": 22,
+      "radius": 193
+    },
+    "city": {
+      "size": 30
+    },
+    "wxtemp": {
+      "size": 80
+    },
+    "wxhilo": {
+      "size": 33
+    },
+    "hourly": {
+      "scale": 0.88
+    },
+    "wxicon": {
+      "scale": 0.88
+    }
+  },
+  "moves": {
+    "wxdigits": {
+      "dy": -108,
+      "size": 44
+    },
+    "wxcurve": {
+      "dy": -66,
+      "size": 80
+    },
+    "wxbaro": {
+      "dy": 88,
+      "size": 54
+    },
+    "wxwear": {
+      "dy": -86,
+      "size": 74
+    },
+    "wxbuddy": {
+      "dy": -98,
+      "size": 72
+    },
+    "wxpixel": {
+      "hidden": true
+    },
+    "wxweek": {
+      "dy": -72,
+      "size": 80
+    }
+  },
+  "fqbn": "esp32:esp32:esp32s3:FlashSize=16M,PSRAM=opi,FlashMode=qio,PartitionScheme=app3M_fat9M_16MB,USBMode=hwcdc,CDCOnBoot=cdc,UploadSpeed=921600",
+  "partitions": "partitions.csv",
+  "app_max": 6291456,
+  "music_at": 6356992
+}

@@ -9,6 +9,8 @@
 #include "ports/s3_wt32sc01p/board.h"
 #elif defined(HALO_BOARD_LCD4B)  // Waveshare ESP32-S3-Touch-LCD-4B: an ESP32-S3 as well
 #include "ports/s3_lcd4b/board.h"
+#elif defined(HALO_BOARD_LCD146)  // Waveshare ESP32-S3-Touch-LCD-1.46: round 412 × 412, SPD2010 (community board)
+#include "ports/s3_lcd146/board.h"
 #elif defined(HALO_BOARD_AMOLED175G)  // Waveshare ESP32-S3-Touch-AMOLED-1.75 / -G: the round 1.75C's port, its own pins
 #include "ports/s3_amoled175/board.h"
 #elif defined(HALO_BOARD_AMOLED206)  // Waveshare ESP32-S3-Touch-AMOLED-2.06: the 1.75C's chips, 410 × 502, its own pins

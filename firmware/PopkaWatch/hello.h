@@ -14,6 +14,8 @@
 #define POPKA_BOARD "wt32sc01p"
 #elif defined(HALO_BOARD_LCD4B)
 #define POPKA_BOARD "lcd4b"
+#elif defined(HALO_BOARD_LCD146)
+#define POPKA_BOARD "lcd146"
 #elif defined(HALO_BOARD_AMOLED175G)
 #define POPKA_BOARD "amoled175g"
 #elif defined(HALO_BOARD_AMOLED206)

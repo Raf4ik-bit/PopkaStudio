@@ -102,6 +102,12 @@ what the watch shows, pixel for pixel — the same fonts, the same animations, t
   isn't used yet, and the glass's round corners are a guess — something at the very edge may hide a little under them.
   No Video.
 
+- [Waveshare ESP32-S3-Touch-LCD-1.46](https://docs.waveshare.com/ESP32-S3-Touch-LCD-1.46) (**community board**): a
+  round 1.46″ LCD, 412 × 412 (SPD2010), touch, ESP32-S3 with 8 MB PSRAM and 16 MB flash. **Early support:** the screen,
+  touch and the BOOT button; watch faces, the gallery, weather, settings, games, Pomodoro and the Agent. The battery,
+  speaker, microphone, motion sensor, clock chip and microSD card are on the board but not used yet. Bring-up notes:
+  [boards/lcd146/hardware.md](boards/lcd146/hardware.md).
+
 Choose the board when you create a project; each project is for one board.
 
 Boards that other people add are listed here as **community boards**: their authors tested them, I haven't — often I
