@@ -183,11 +183,10 @@ static bool tp_poll(int *rx, int *ry, bool *lifted) {
     uint8_t hs[8] = {};
     if (!tp_read(0xFC02, hs, 8)) break;
     if (tdbg) LOG("touch dbg: report status %02X, more %d\n", hs[5], hs[3] << 8 | hs[2]);
-    if (hs[5] == 0x82) {
-      tp_cmd(0x0002, 0x0001);
+    if (hs[5] != 0x00) {  // 0x82 — done; any other value (the board answers 0xB4) — done too: without the clear the
+      tp_cmd(0x0002, 0x0001);  // chip keeps INT low and serves the same report forever (the first board: 30 a second)
       break;
     }
-    if (hs[5] != 0x00) break;
     const int more = hs[3] << 8 | hs[2];
     if (more <= 0 || more > TP_MAX_LEN || !tp_read(0x0300, d, more)) break;
   }
@@ -240,7 +239,7 @@ bool ht_begin() {
     if (!found) delay(50);
   }
   i2c_device_config_t dc = {};
-  dc.dev_addr_length = I2C_ADDR_BIT_LEN_7, dc.device_address = HALO_TOUCH_ADDR, dc.scl_speed_hz = 400000;
+  dc.dev_addr_length = I2C_ADDR_BIT_LEN_7, dc.device_address = HALO_TOUCH_ADDR, dc.scl_speed_hz = 100000;  // (as Waveshare's demo)
   if (!found || i2c_master_bus_add_device(bus, &dc, &tp) != ESP_OK) {
     LOG("touch: SPD2010 NOT FOUND (0x%02X)\n", HALO_TOUCH_ADDR);
     return false;
