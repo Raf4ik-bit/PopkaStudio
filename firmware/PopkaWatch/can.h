@@ -10,6 +10,12 @@
 // gauge on the watch shows are asked for, one request every 25 ms in turn (ECU answers on 0x7E8…0x7EF). Until a real
 // answer comes, the gauges show made-up numbers sweeping (demo) — "can demo on|off" forces it. "can" prints the state,
 // "can raw" every frame on the bus (to find a car's own IDs).
+//
+// Older BMW-family cars (MINI R50/R52/R53, E46, …) have no CAN on the OBD port: tap the CAN wires instead (on a MINI —
+// behind the steering column pod: pin 2 CAN-L, pin 3 CAN-H, pin 1 ground; check your own connector) and the reader
+// just listens: the first 2 s it only listens (listen-only mode — it sends nothing, not even acknowledgements), and if it
+// hears the engine's own broadcasts (0x316 …) it stays that way and never asks for anything. Decoded: 0x316 RPM,
+// 0x329 coolant and the pedal, 0x545 oil temperature, 0x153 speed (the last two — check against the car: "can raw").
 #pragma once
 
 enum : uint8_t { GG_RPM, GG_SPEED, GG_COOLANT, GG_OIL, GG_INTAKE, GG_VOLTS, GG_THROTTLE, GG_BOOST, GG_FUEL, GG_N };
@@ -30,8 +36,11 @@ static volatile bool cn_live;          // a real answer came
 static const uint8_t CN_PID[GG_N] = {0x0C, 0x0D, 0x05, 0x5C, 0x0F, 0x42, 0x11, 0x0B, 0x2F};
 static uint32_t cn_rx, cn_tx, cn_err, cn_kbps = 500;
 static bool cn_on, cn_raw;
+static bool cn_bmw;          // the car's own broadcasts heard (0x316 …): listen, never ask
+static bool cn_listen = true;  // the controller in listen-only mode (at the start, and for good once cn_bmw)
 static TaskHandle_t cn_task_h;
 
+static void cn_put(int w, float v) { cn_val[w] = v, cn_at[w] = halo_ms() | 1, cn_live = true; }
 static void cn_decode(uint8_t pid, const uint8_t *d) {
   const float A = d[0], B = d[1];
   int w = -1;
@@ -48,11 +57,22 @@ static void cn_decode(uint8_t pid, const uint8_t *d) {
     case 0x2F: w = GG_FUEL, v = A * 100 / 255; break;
   }
   if (w < 0) return;
-  cn_val[w] = v, cn_at[w] = halo_ms() | 1, cn_live = true;
+  cn_put(w, v);
+}
+
+static void cn_bmw_frame(uint32_t id, const uint8_t *d, int n) {  // BMW / MINI R5x broadcasts (E46-style IDs)
+  if (n < 6 || (id != 0x316 && !cn_bmw)) return;  // (the others only once the engine's 0x316 is heard)
+  switch (id) {
+    case 0x316: cn_put(GG_RPM, (d[3] * 256 + d[2]) / 6.4f), cn_bmw = true; break;                 // DME1
+    case 0x329: cn_put(GG_COOLANT, d[1] * 0.75f - 48.373f), cn_put(GG_THROTTLE, d[5] * 100 / 254.0f); break;  // DME2
+    case 0x545: cn_put(GG_OIL, d[4] - 48.373f); break;                                            // DME4 (check)
+    case 0x153: cn_put(GG_SPEED, ((d[2] << 8) | d[1]) / 128.0f); break;                           // ASC1 (check)
+  }
 }
 
 static bool cn_start() {
-  twai_general_config_t g = TWAI_GENERAL_CONFIG_DEFAULT((gpio_num_t)CAN_TX, (gpio_num_t)CAN_RX, TWAI_MODE_NORMAL);
+  twai_general_config_t g = TWAI_GENERAL_CONFIG_DEFAULT((gpio_num_t)CAN_TX, (gpio_num_t)CAN_RX,
+                                                        cn_listen ? TWAI_MODE_LISTEN_ONLY : TWAI_MODE_NORMAL);
   g.rx_queue_len = 32, g.tx_queue_len = 4;
   twai_timing_config_t t = cn_kbps == 250 ? (twai_timing_config_t)TWAI_TIMING_CONFIG_250KBITS()
                                           : (twai_timing_config_t)TWAI_TIMING_CONFIG_500KBITS();
@@ -65,6 +85,7 @@ static void cn_stop() {
   twai_stop(), twai_driver_uninstall(), cn_on = false;
 }
 
+static uint32_t cn_t0;
 static void cn_task(void *) {
   int next = 0;
   uint32_t asked = 0;
@@ -75,13 +96,18 @@ static void cn_task(void *) {
       if (cn_raw) LOG("can: %03lX [%d] %02X %02X %02X %02X %02X %02X %02X %02X\n", (unsigned long)m.identifier,
                       m.data_length_code, m.data[0], m.data[1], m.data[2], m.data[3], m.data[4], m.data[5], m.data[6], m.data[7]);
       if (m.identifier >= 0x7E8 && m.identifier <= 0x7EF && m.data[1] == 0x41) cn_decode(m.data[2], m.data + 3);
+      else if (!m.extd && cn_listen) cn_bmw_frame(m.identifier, m.data, m.data_length_code);
+    }
+    if (cn_listen && !cn_bmw && millis() > 2000 + cn_t0) {  // 2 s and no broadcasts heard: an OBD-II car — ask
+      cn_stop(), cn_listen = false, cn_start();
+      LOG("can: no BMW/MINI broadcasts — asking OBD-II\n");
     }
     twai_status_info_t st = {};
     if (twai_get_status_info(&st) == ESP_OK) {
       if (st.state == TWAI_STATE_BUS_OFF) twai_initiate_recovery(), cn_err++;
       else if (st.state == TWAI_STATE_STOPPED) twai_start();
     }
-    if (millis() - asked < 25) continue;
+    if (cn_listen || millis() - asked < 25) continue;  // (listening: never send)
     const uint32_t want = cn_want;
     if (!want) { asked = millis(); continue; }
     for (int k = 0; k < GG_N; k++) {
@@ -99,8 +125,10 @@ static void cn_task(void *) {
 
 static void cn_begin() {
   if (cn_task_h) return;
+  cn_t0 = millis();
   if (!cn_start()) LOG("can: the CAN controller did not start (TX %d, RX %d)\n", CAN_TX, CAN_RX);
-  else LOG("can: OBD-II at %lu kbit/s, TX GPIO%d, RX GPIO%d\n", (unsigned long)cn_kbps, CAN_TX, CAN_RX);
+  else LOG("can: listening at %lu kbit/s (TX GPIO%d, RX GPIO%d); OBD-II if no BMW/MINI broadcasts in 2 s\n",
+           (unsigned long)cn_kbps, CAN_TX, CAN_RX);
   xTaskCreatePinnedToCore(cn_task, "can", 3072, nullptr, 3, &cn_task_h, 0);
   halo_command("can", [](const char *a) {
     if (!strcmp(a, "raw")) return (void)(cn_raw = !cn_raw, LOG("can: raw frames %s\n", cn_raw ? "on" : "off"));
@@ -108,15 +136,16 @@ static void cn_begin() {
       cn_demo = strstr(a, "off") ? 0 : strstr(a, "on") ? 1 : -1;
       return (void)LOG("can: demo %s\n", cn_demo == 1 ? "on" : cn_demo == 0 ? "off" : "until the car answers");
     }
-    if (atoi(a) == 250 || atoi(a) == 500) {
-      vTaskSuspend(cn_task_h), cn_stop(), cn_kbps = atoi(a), cn_start(), vTaskResume(cn_task_h);
+    if (atoi(a) == 250 || atoi(a) == 500) {  // (and listen again first: the other speed may be a BMW's bus)
+      vTaskSuspend(cn_task_h), cn_stop(), cn_kbps = atoi(a), cn_listen = true, cn_bmw = false, cn_t0 = millis();
+      cn_start(), vTaskResume(cn_task_h);
       return (void)LOG("can: %lu kbit/s\n", (unsigned long)cn_kbps);
     }
     twai_status_info_t st = {};
     twai_get_status_info(&st);
     LOG("can: %s, %lu kbit/s, sent %lu, received %lu, bus errors %lu (tx err %lu, rx err %lu), %s\n", cn_on ? "on" : "OFF",
         (unsigned long)cn_kbps, (unsigned long)cn_tx, (unsigned long)cn_rx, (unsigned long)cn_err,
-        (unsigned long)st.tx_error_counter, (unsigned long)st.rx_error_counter, cn_live ? "the car answers" : "no answer yet");
+        (unsigned long)st.tx_error_counter, (unsigned long)st.rx_error_counter, cn_bmw ? "listening to BMW/MINI broadcasts" : cn_listen ? "listening" : cn_live ? "the car answers" : "no answer yet");
     static const char *const N[GG_N] = {"rpm", "speed", "coolant", "oil", "intake", "volts", "throttle", "boost", "fuel"};
     for (int k = 0; k < GG_N; k++)
       if (cn_at[k]) LOG("  %s %.1f (%lu ms ago)\n", N[k], cn_val[k], (unsigned long)(halo_ms() - cn_at[k]));

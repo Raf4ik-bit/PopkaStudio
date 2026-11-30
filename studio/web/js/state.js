@@ -122,7 +122,7 @@ export const KINDS = {
 export const GAUGES = [['rpm', 'RPM', 8000, 6500], ['speed', 'Speed', 260, 0], ['coolant', 'Coolant °C', 130, 110],
   ['oil', 'Oil °C', 150, 130], ['intake', 'Intake °C', 80, 60], ['volts', 'Battery V', 16, 0], ['throttle', 'Throttle %', 100, 0],
   ['boost', 'Boost bar', 2, 1.6], ['fuel', 'Fuel %', 100, 0]];
-export const GAUGE_LOOKS = [['dial', 'Dial'], ['arc', 'Arc'], ['bar', 'Bar'], ['number', 'Number']];
+export const GAUGE_LOOKS = [['dial', 'Dial'], ['arc', 'Arc'], ['bar', 'Bar'], ['number', 'Number'], ['sport', 'Sport']];
 // The agent's looks and moods (studio.py AGENT_MOODS, agent.h AG_NAMES — the same order); 'all' — all of them in turn
 export const AGENT_LOOKS = [['face', 'Dot face'], ['orb', 'Dot orb']];
 export const AGENT_MOODS = {
@@ -215,7 +215,8 @@ FACE_PRESETS.pCarSpeed = { name: 'Speed arc', icon: 'gauge', parts: [['gauge', {
 FACE_PRESETS.pCarOil = { name: 'Oil temp', icon: 'gauge', parts: [['gauge', { name: 'Oil temp', what: 'oil', look: 'bar', max: 150, warn: 130, size: 48, color: '#FFB74D' }]] };
 FACE_PRESETS.pCarCoolant = { name: 'Coolant', icon: 'gauge', parts: [['gauge', { name: 'Coolant', what: 'coolant', look: 'number', max: 130, warn: 110, size: 56, color: '#81C784' }]] };
 FACE_PRESETS.pCarVolts = { name: 'Battery volts', icon: 'gauge', parts: [['gauge', { name: 'Battery volts', what: 'volts', look: 'number', max: 16, warn: 0, size: 56, color: '#FFF176' }]] };
-FACE_PRESETS.pCarBoost = { name: 'Boost', icon: 'gauge', parts: [['gauge', { name: 'Boost', what: 'boost', look: 'arc', max: 2, warn: 1.6, size: 80, color: '#BA68C8' }]] };
+FACE_PRESETS.pCarBoost = { name: 'Boost', icon: 'gauge', parts: [['gauge', { name: 'Boost', what: 'boost', look: 'sport', max: 2, warn: 1.6, size: 56, size2: 22, color: '#9C4DFF', color2: '#2A2A2A' }]] };
+FACE_PRESETS.pCarSport = { name: 'Sport RPM', icon: 'gauge', parts: [['gauge', { name: 'Sport RPM', what: 'rpm', look: 'sport', max: 8000, warn: 6500, size: 56, size2: 22, color: '#FF2A2A', color2: '#2A2A2A' }]] };
 // The agent: a piece a look (Layers → Agent)
 FACE_PRESETS.pAgentFace = { name: 'Dot face', icon: 'agent', parts: [['agent', { name: 'Dot face', look: 'face', mood: 'happy' }]] };
 FACE_PRESETS.pAgentOrb = { name: 'Dot orb', icon: 'agent', parts: [['agent', { name: 'Dot orb', look: 'orb', mood: 'think' }]] };

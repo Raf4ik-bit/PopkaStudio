@@ -205,7 +205,7 @@ AGENT_MOODS = {"face": ("idle", "happy", "laugh", "angry", "sad", "surprised", "
 LOOKS["agent"] = AGENT_LOOKS
 # The car's gauges (gauge.h, can.h): what one shows (GG_RPM … — the same order) and its look (GG_DIAL …)
 GAUGES = ("rpm", "speed", "coolant", "oil", "intake", "volts", "throttle", "boost", "fuel")
-GAUGE_LOOKS = ("dial", "arc", "bar", "number")
+GAUGE_LOOKS = ("dial", "arc", "bar", "number", "sport")
 WHATS["gauge"] = GAUGES
 LOOKS["gauge"] = GAUGE_LOOKS
 
@@ -1426,7 +1426,7 @@ def font2_spec(layer, rect=False):
     if layer["type"] in WXW_SMALL:  # (the weather widgets' small words)
         return f"GoogleSansFlex.ttf  {layer['size2']}  {WXW_SMALL[layer['type']]}  @wght=620,wdth=104,ROND=100"
     if layer["type"] == "gauge":  # (a car gauge's words: RPM, OIL °C, … DEMO)
-        return f'GoogleSansFlex.ttf  {layer["size2"]}  "ABCDEFHIKLMNOPRSTUVY%°/ "  @wght=620,wdth=104,ROND=100'
+        return f'GoogleSansFlex.ttf  {layer["size2"]}  "ABCDEFHIKLMNOPRSTUVY%°/ 0123456789-.x"  @wght=620,wdth=104,ROND=100'
     if layer["type"] == "rname":  # (a long name: three lines, smaller — as 32 px is to 52)
         small = dict(layer, size=max(8, round(layer["size"] * 32 / 52)))
         return font_spec(small, rect)

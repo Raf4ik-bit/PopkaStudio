@@ -202,7 +202,7 @@ const SHELVES = {
     { name: 'Combined', icon: 'infoline', items: ['pDateSteps', 'pInfoWords', 'pInfoShort', 'pInfoIcons'] },  // (several at once)
     { name: 'Backgrounds', icon: 'stars', items: ['stars', 'parrot'] },
     { name: 'Agent', icon: 'agent', items: ['pAgentFace', 'pAgentOrb'] },
-    { name: 'Car', icon: 'gauge', items: ['pCarRpm', 'pCarSpeed', 'pCarOil', 'pCarCoolant', 'pCarVolts', 'pCarBoost'] },  // (gauge.h: over CAN)  // (agent.h: a look each, its moods in the panel)
+    { name: 'Car', icon: 'gauge', items: ['pCarRpm', 'pCarSpeed', 'pCarOil', 'pCarCoolant', 'pCarVolts', 'pCarBoost', 'pCarSport'] },  // (gauge.h: over CAN)  // (agent.h: a look each, its moods in the panel)
     // the Radio's main screen's parts: onto its screen only (state.js allowedOn)
     { name: 'Radio', icon: 'radio', items: ['rtime', 'rname', 'rsong', 'rbtn', 'rline', 'rrays', 'rplay'] },
   ],
