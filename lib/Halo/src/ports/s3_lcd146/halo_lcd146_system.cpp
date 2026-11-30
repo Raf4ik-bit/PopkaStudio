@@ -2,7 +2,7 @@
 // in halo_lcd146_imu.cpp, the clock chip in halo_lcd146_rtc.cpp, sound in halo_lcd146_audio.cpp.
 //
 // Battery: no power chip — its voltage through a 1:3 divider on GPIO8 (ADC1), as Waveshare's BAT_Driver reads it, and
-// a charger with no line to the ESP32: whether USB is in is not known, so above 4.25 V (no cell, the charger's output
+// a charger with no line to the ESP32: whether USB is in is not known, so from 4.1 V (no cell, the charger's output reads ~4.15 V
 // alone) the battery counts as absent and the board as on USB. The percent is a Li-ion curve of the voltage.
 // PWR button (GPIO6, low when pressed): read every 20 ms; a click on release, a long press after 1.5 s. The board
 // keeps itself powered from the battery by GPIO7 (high from the start; low — off, the command "poweroff").
@@ -57,7 +57,7 @@ static void bat_read() {
   const int mv = (int)(sum / 8 * 3 / 0.990476f);  // the divider and Waveshare's correction
   HaloBattery b = {};
   b.ok = true, b.mv = (uint16_t)mv, b.vsys_mv = (uint16_t)mv, b.temp10 = (int16_t)(temperatureRead() * 10);
-  b.present = mv > 2800 && mv <= 4250;
+  b.present = mv > 2800 && mv < 4100;  // (no cell: the charger alone reads ~4.15 V — on the board; a cell that full is on USB too)
   b.usb = !b.present;  // (no way to tell: a board without a cell runs from USB)
   b.charging = false;
   b.percent = b.present ? (int8_t)bat_percent(mv) : -1;

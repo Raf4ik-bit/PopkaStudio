@@ -14,7 +14,7 @@ esp_lcd_touch_spd2010).
 | Speaker | PCM5101 DAC, I2S0 | BCK 48, LRCK 38, DIN 47; volume in software |
 | Microphone | MSM261 I2S MEMS, I2S1 | SCK 15, WS 2, SD 39 |
 | microSD | SDMMC, 1-bit | CLK 14, CMD 17, D0 16 (the Music player reads `/music`) |
-| Battery | — (charger only) | voltage on GPIO8 through 1:3; above 4.25 V counts as "no cell, on USB"; command `battery` |
+| Battery | — (charger only) | voltage on GPIO8 through 1:3; from 4.1 V counts as "no cell, on USB"; command `battery` |
 | PWR button | — | GPIO6 (low pressed), GPIO7 keeps battery power on (`poweroff` lets go) |
 | Free GPIOs | header | 43 (TXD), 44 (RXD): `gpio`, `gpio 43 1`, `gpio 43 0`, `gpio 43 in`. 19/20 are USB: not touched |
 
