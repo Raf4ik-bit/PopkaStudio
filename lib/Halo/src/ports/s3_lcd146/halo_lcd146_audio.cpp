@@ -77,7 +77,7 @@ static void audio_task(void *) {
 
 static TaskHandle_t task;
 static void task_start() {
-  if (!task) xTaskCreatePinnedToCore(audio_task, "halo_audio", 3072, nullptr, 5, &task, 0);
+  if (!task) xTaskCreatePinnedToCore(audio_task, "halo_audio", 4096, nullptr, 5, &task, 0);
 }
 
 bool halo_audio_begin(HaloAudioFill fill, int sample_rate) {
