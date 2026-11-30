@@ -126,7 +126,7 @@ KINDS = {"date": 0, "clock": 1, "weather": 2,                                   
          "rtime": 45, "rname": 46, "rsong": 47, "rbtn": 48, "rline": 49, "rrays": 50, "rplay": 51,
          "rbrowse": 52, "rfolder": 53, "rvolume": 54,
          "wxdigits": 55, "wxcurve": 56, "wxbaro": 57, "wxwear": 58, "wxbuddy": 59, "wxpixel": 60, "wxweek": 61,
-         "pomodoro": 62, "agent": 63}
+         "pomodoro": 62, "agent": 63, "gauge": 64}
 # The weather widgets (wxwidgets.h; web/mockups/weather-widgets.html, the variants the user kept on 14 Nov 2026): the
 # round board's; only those a project has go into its firmware (FN_WXW: a bit a widget, from wxdigits)
 WXW = ("wxdigits", "wxcurve", "wxbaro", "wxwear", "wxbuddy", "wxpixel", "wxweek")
@@ -203,6 +203,11 @@ AGENT_LOOKS = ("face", "orb")
 AGENT_MOODS = {"face": ("idle", "happy", "laugh", "angry", "sad", "surprised", "love", "confused", "wink", "bored", "scared", "done"),
                "orb": ("idle", "listen", "think", "search", "speak", "happy", "angry", "sad", "surprised", "done", "error", "sleep")}
 LOOKS["agent"] = AGENT_LOOKS
+# The car's gauges (gauge.h, can.h): what one shows (GG_RPM … — the same order) and its look (GG_DIAL …)
+GAUGES = ("rpm", "speed", "coolant", "oil", "intake", "volts", "throttle", "boost", "fuel")
+GAUGE_LOOKS = ("dial", "arc", "bar", "number")
+WHATS["gauge"] = GAUGES
+LOOKS["gauge"] = GAUGE_LOOKS
 
 
 def sc_font(layer, i, rect=False):
@@ -366,6 +371,10 @@ DEFAULTS = {
                "color3": "#5E5F64"},
     # The agent's moods (agent.h; Layers → Agent): its look (a dot face or a dot orb), a mood of the look or "all", size, dots
     "agent": {"name": "Agent", "look": "face", "mood": "happy", "scale": 1, "color": "#FFA630"},
+    # A car's gauge (gauge.h; Layers → Car): what it shows, its look, the scale's top (max) and the warning (warn, 0 —
+    # none); the accent, the track, the warning's color; the number's font (size …) and the words' (size2)
+    "gauge": {"name": "Gauge", "what": "rpm", "look": "dial", "scale": 1, "max": 8000, "warn": 6500, "color": "#4FC3F7",
+              "color2": "#2A2B2E", "color3": "#FF5252", "size": 64, "weight": 700, "width": 100, "size2": 20},
     # The weather widgets (wxwidgets.h): the main font (size …) and a second one for the small words (size2); scale —
     # the icons' size (Curve, Week), the picture's (Wear, Buddy, Pixels)
     "wxdigits": {"look": "side", "name": "Weather digits", "size": 214, "weight": 760, "width": 100, "spacing": -6, "size2": 16,
@@ -570,7 +579,7 @@ CHARS = {"date": 'digits "ABCDEFGHIJKLMNOPQRSTUVWXYZ, "', "clock": 'digits ":-"'
          "arc": 'digits ":"', "city": "latin", "wxtemp": 'digits "°-"', "wxhilo": 'digits "-"', "hourly": 'digits "APM:"', "feels": 'digits "Feelsik °-"',
          "steps": 'digits ","', "stnum": 'digits ","', "stcap": 'digits latin punct', "stfoot": 'digits latin punct',
          "curve": 'digits latin punct', "weekarc": '"MTWFS"', "infoline": 'digits latin punct',
-         "forecast": 'digits "APM°-"', "dateframe": 'digits latin'}
+         "forecast": 'digits "APM°-"', "dateframe": 'digits latin', "gauge": 'digits "-."'}
 # The Radio's parts: names and songs from anywhere in the world (Cyrillic — Nunito's: RADIO_WORDS), the button's word
 CHARS.update({"rtime": 'digits ":"', "rname": f"digits {RADIO_LETTERS}", "rsong": f"digits {RADIO_LETTERS}",
               "rbtn": "digits latin punct"})
@@ -599,7 +608,7 @@ LIMITS = {"size": (8, 300, int), "weight": (1, 1000, int), "width": (25, 151, in
           "scale": (0.3, 3, float), "radius": (60, 260, float), "dx": (-500, 500, float), "dy": (-500, 500, float),
           "goal": (100, 100000, int), "count": (10, 200, int), "twinkle": (0, 3, float), "meteors": (0, 30, float),
           "angle": (-180, 180, float), "rainbow": (1, 5, float), "gap": (40, 330, int), "span": (2, 466, int), "span2": (2, 466, int),
-          "size2": (8, 120, int),
+          "size2": (8, 120, int), "max": (1, 20000, float), "warn": (0, 20000, float),
           "pm_focus": (1, 90, int), "pm_short": (1, 30, int), "pm_long": (1, 60, int), "pm_after": (2, 8, int)}  # (pomodoro.h PM_ROWS)
 
 
@@ -1416,6 +1425,8 @@ def font2_spec(layer, rect=False):
         return f"fa-solid-900.ttf  {int(layer['size'] * 0.95 + 0.5)}  0x{STEPS_ICON[1]:04x}"
     if layer["type"] in WXW_SMALL:  # (the weather widgets' small words)
         return f"GoogleSansFlex.ttf  {layer['size2']}  {WXW_SMALL[layer['type']]}  @wght=620,wdth=104,ROND=100"
+    if layer["type"] == "gauge":  # (a car gauge's words: RPM, OIL °C, … DEMO)
+        return f'GoogleSansFlex.ttf  {layer["size2"]}  "ABCDEFHIKLMNOPRSTUVY%°/ "  @wght=620,wdth=104,ROND=100'
     if layer["type"] == "rname":  # (a long name: three lines, smaller — as 32 px is to 52)
         small = dict(layer, size=max(8, round(layer["size"] * 32 / 52)))
         return font_spec(small, rect)
@@ -1547,7 +1558,7 @@ def cached(key, make):
 
 
 # ---------- A layer's numbers on the board: what Load writes into layers.h and Live sends (live.h) ----------
-C3_KINDS = ("steps", "weekarc", "dotclock", "infoline", "stchart", "sclock", "rrays", "wxbaro", "wxpixel", "wxweek")  # those that have a third color (FaceLayer.color3)
+C3_KINDS = ("gauge", "steps", "weekarc", "dotclock", "infoline", "stchart", "sclock", "rrays", "wxbaro", "wxpixel", "wxweek")  # those that have a third color (FaceLayer.color3)
 
 
 def layer_numbers(layer):
@@ -1580,6 +1591,9 @@ def layer_numbers(layer):
     elif kind == "agent":  # the agent (agent.h): its look, its mood (12 — all in turn)
         p2 = AGENT_LOOKS.index(layer["look"])
         p3 = 12 if layer["mood"] == "all" else AGENT_MOODS[layer["look"]].index(layer["mood"])
+    elif kind == "gauge":  # a car's gauge (gauge.h): what it shows + 16 × its look; the warning (the top goes in p)
+        p2 = GAUGES.index(layer["what"]) + 16 * GAUGE_LOOKS.index(layer["look"])
+        p3 = layer.get("warn", 0)
     elif kind == "rname":  # the station's top line: its width (a word that doesn't fit there goes down)
         p2 = layer["span2"]
     elif kind == "rbtn":  # what the Radio's button opens
@@ -1593,7 +1607,7 @@ def layer_numbers(layer):
     if kind in WXLOOKS:  # its layout on the 7-inch board
         p3 = WXLOOKS[kind].index(layer["look"]) if layer.get("look") in WXLOOKS[kind] else 0
     color = lambda key: int(layer.get(key, "#000000")[1:], 16)
-    p = next((layer[key] for key in ("goal", "count", "radius", "angle", "gap", "span") if key in layer), 0)
+    p = next((layer[key] for key in ("goal", "count", "radius", "angle", "gap", "span", "max") if key in layer), 0)
     return {"dx": layer["dx"], "dy": layer["dy"], "k": layer.get("scale", 1), "c": color("color"), "c2": color("color2"),
             "sp": layer.get("spacing", 0), "p": p, "c3": color("color3") if kind in C3_KINDS or (kind == "forecast" and "color3" in layer) else 0, "p2": p2, "p3": p3}
 
@@ -1643,7 +1657,7 @@ def write_sketch(project, folder, meta=None):
                      "pixelart.h", "parrot.h", "bt.h", "wxfetch.h", "settings.h", "stepscreen.h", "widgets.h", "widgets_rect.h", "wxwidgets.h",
                      "music.h", "music_sd.h", "player.h", "pomodoro.h", "pomodoro_rect.h", "sound.h", "volume.h", "recorder.h", "radio.h", "radio_net.h", "radio_rect.h", "video.h", "video_hw.h", "video_net.h", "snake.h", "games.h", "game_dots.h",
                      "game_space.h", "game_iso.h", "live.h", "device.h", "hello.h", "wifiscan.h", "shade_rect.h", "shade_round.h",
-                     "sclock.h", "agent.h"):
+                     "sclock.h", "agent.h", "gauge.h", "can.h"):
             shutil.copy(os.path.join(FIRMWARE, name), os.path.join(folder, name))
     fonts, icons = {}, {}  # spec -> name, (set, scale) -> name
     all_layers = [layer for scr in screens for layer in scr["layers"]]
@@ -1775,7 +1789,9 @@ def write_sketch(project, folder, meta=None):
            "// The weather widgets (wxwidgets.h): a bit a widget the project has, from wxdigits (none — not in the firmware)",
            f"#define FN_WXW 0x{sum(1 << WXW.index(k) for k in {layer['type'] for layer in all_layers} if k in WXW):02X}",
            "// The agent's moods (agent.h): a bit a look the project has — 1 the dot face, 2 the dot orb (none — not in the firmware)",
-           f"#define FN_AGENT {sum(1 << AGENT_LOOKS.index(look) for look in {layer['look'] for layer in all_layers if layer['type'] == 'agent'})}"]
+           f"#define FN_AGENT {sum(1 << AGENT_LOOKS.index(look) for look in {layer['look'] for layer in all_layers if layer['type'] == 'agent'})}",
+           "// The car's gauges (gauge.h, can.h): 1 — the project has one (the CAN reader is built in)",
+           f"#define FN_GAUGE {1 if any(layer['type'] == 'gauge' for layer in all_layers) else 0}"]
     if meta is not None:  # (a Load: who this firmware is — the board's answer to hello, hello.h)
         pid = str(meta.get("pid") or "")
         cfg += ["// Who this firmware is: the board's answer to hello (hello.h) — the editor tells its own boards",

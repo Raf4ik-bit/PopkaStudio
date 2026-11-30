@@ -387,6 +387,7 @@ void HALO_HOT halo_arc(float cx, float cy, float r, float hw, float a0, float a1
   float bx0 = fminf(d0x, d1x), bx1 = fmaxf(d0x, d1x), by0 = fminf(d0y, d1y), by1 = fmaxf(d0y, d1y);
   for (int k = 0; k < 4; k++) {  // 12, 3, 6, 9 часов внутри дуги
     float ak = k * (HALO_PI / 2);
+    while (ak - 2 * HALO_PI >= a0) ak -= 2 * HALO_PI;  // (a0 below 0: 9 o'clock is −π/2 there, not 3π/2)
     while (ak < a0) ak += 2 * HALO_PI;
     if (ak > a1) continue;
     if (k == 0) by0 = -1;

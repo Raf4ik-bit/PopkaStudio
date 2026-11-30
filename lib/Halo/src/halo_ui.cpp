@@ -365,6 +365,7 @@ static void bounds(const HaloItem &it, float b[4]) {
       float y0 = fminf(-cosf(it.a0), -cosf(it.a1)), y1 = fmaxf(-cosf(it.a0), -cosf(it.a1));
       for (int k = 0; k < 4; k++) {
         float ak = k * (HALO_PI / 2);
+        while (ak - 2 * HALO_PI >= it.a0) ak -= 2 * HALO_PI;  // (a0 below 0: 9 o'clock is −π/2 there, not 3π/2)
         while (ak < it.a0) ak += 2 * HALO_PI;
         if (ak > it.a1) continue;
         if (k == 0) y0 = -1;

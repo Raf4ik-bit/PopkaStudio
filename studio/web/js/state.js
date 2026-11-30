@@ -112,7 +112,17 @@ export const KINDS = {
   // dot orb, round on every board (a rectangle: a circle in the middle); a mood of its look (AGENT_MOODS) or all in turn;
   // on the board a tap shows the next mood, the command "agent <mood>" sets it
   agent: { group: 'agent', name: 'Agent', sub: 'A voice agent\'s moods: a dot face or a dot orb', look: 'face', mood: 'happy', scale: 1, color: '#FFA630' },
+  // A car's gauge (gauge.h, can.h; 30 Nov 2026): what it shows over CAN (GAUGES), its look (GAUGE_LOOKS), the scale's top
+  // and the warning (0 — none); the accent, the track, the warning's color; the number's font and the words' size
+  gauge: { group: 'car', name: 'Gauge', sub: 'A car gauge over CAN: RPM, speed, temperatures, volts', what: 'rpm', look: 'dial', scale: 1,
+    max: 8000, warn: 6500, color: '#4FC3F7', color2: '#2A2B2E', color3: '#FF5252', size: 64, weight: 700, width: 100, spacing: 0, size2: 20 },
 };
+// The car's gauges (studio.py GAUGES, GAUGE_LOOKS; gauge.h — the same order): what one shows — its name, the scale's
+// top and the warning it starts with; its looks
+export const GAUGES = [['rpm', 'RPM', 8000, 6500], ['speed', 'Speed', 260, 0], ['coolant', 'Coolant °C', 130, 110],
+  ['oil', 'Oil °C', 150, 130], ['intake', 'Intake °C', 80, 60], ['volts', 'Battery V', 16, 0], ['throttle', 'Throttle %', 100, 0],
+  ['boost', 'Boost bar', 2, 1.6], ['fuel', 'Fuel %', 100, 0]];
+export const GAUGE_LOOKS = [['dial', 'Dial'], ['arc', 'Arc'], ['bar', 'Bar'], ['number', 'Number']];
 // The agent's looks and moods (studio.py AGENT_MOODS, agent.h AG_NAMES — the same order); 'all' — all of them in turn
 export const AGENT_LOOKS = [['face', 'Dot face'], ['orb', 'Dot orb']];
 export const AGENT_MOODS = {
@@ -152,7 +162,7 @@ export const clockLook = (l) => CLOCK_LOOKS.find(([k]) => k === l.look) || CLOCK
 export const DEVS = [['cpu', 'Processor'], ['mem', 'Memory'], ['bat', 'Battery'], ['temp', 'Temperature'], ['snd', 'Sound'], ['mot', 'Motion']];
 export const KIND_INDEX = { date: 0, clock: 1, weather: 2, arc: 3, city: 4, wxicon: 5, wxtemp: 6, wxhilo: 7, hourly: 8, dots: 9, title: 10, card: 11, edge: 12, scroll: 13, steps: 14, stars: 15, feels: 17, display: 18, battery: 19, stnum: 20, stcap: 21, stfoot: 22, stchart: 23, curve: 24, stepring: 25, weekarc: 26, infoline: 27, forecast: 28, dateframe: 29, dotclock: 30, music: 31, recorder: 32, snkdots: 33, snkspace: 34, snkiso: 35, batring: 36, parrot: 37, devcard: 38, device: 39, charge: 40, video: 41, shade: 42, sclock: 43, radio: 44,
   rtime: 45, rname: 46, rsong: 47, rbtn: 48, rline: 49, rrays: 50, rplay: 51, rbrowse: 52, rfolder: 53, rvolume: 54,
-  wxdigits: 55, wxcurve: 56, wxbaro: 57, wxwear: 58, wxbuddy: 59, wxpixel: 60, wxweek: 61, pomodoro: 62, agent: 63 };
+  wxdigits: 55, wxcurve: 56, wxbaro: 57, wxwear: 58, wxbuddy: 59, wxpixel: 60, wxweek: 61, pomodoro: 62, agent: 63, gauge: 64 };
 export const WXW = ['wxdigits', 'wxcurve', 'wxbaro', 'wxwear', 'wxbuddy', 'wxpixel', 'wxweek'];  // the weather widgets
 // Their layouts on the 7-inch board (studio.py WXLOOKS — the same names, in the same order: wxwidgets.h p3;
 // web/mockups/weather-widgets-rect.html 1A; 2A, 2B; 3A, 3B; 4A, 4B; 5A, 5B; 6A, 6B; 7A, 7B). A third element true — a
@@ -199,6 +209,13 @@ export const FACE_PRESETS = {
   pDotClock: { name: 'Dot clock', icon: 'dotclock', parts: [['dotclock', {}]] },
   pInfoIcons: { name: 'Weather & steps, icons', icon: 'infoline', parts: [['infoline', { name: 'Weather & steps, icons', format: 'icons', size: 20, weight: 700, color: '#FFF8EE', dy: -32 }]] },
 };
+// The car: a gauge a number (Layers → Car)
+FACE_PRESETS.pCarRpm = { name: 'RPM dial', icon: 'gauge', parts: [['gauge', { name: 'RPM dial', what: 'rpm', look: 'dial', max: 8000, warn: 6500 }]] };
+FACE_PRESETS.pCarSpeed = { name: 'Speed arc', icon: 'gauge', parts: [['gauge', { name: 'Speed arc', what: 'speed', look: 'arc', max: 260, warn: 0, size: 96 }]] };
+FACE_PRESETS.pCarOil = { name: 'Oil temp', icon: 'gauge', parts: [['gauge', { name: 'Oil temp', what: 'oil', look: 'bar', max: 150, warn: 130, size: 48, color: '#FFB74D' }]] };
+FACE_PRESETS.pCarCoolant = { name: 'Coolant', icon: 'gauge', parts: [['gauge', { name: 'Coolant', what: 'coolant', look: 'number', max: 130, warn: 110, size: 56, color: '#81C784' }]] };
+FACE_PRESETS.pCarVolts = { name: 'Battery volts', icon: 'gauge', parts: [['gauge', { name: 'Battery volts', what: 'volts', look: 'number', max: 16, warn: 0, size: 56, color: '#FFF176' }]] };
+FACE_PRESETS.pCarBoost = { name: 'Boost', icon: 'gauge', parts: [['gauge', { name: 'Boost', what: 'boost', look: 'arc', max: 2, warn: 1.6, size: 80, color: '#BA68C8' }]] };
 // The agent: a piece a look (Layers → Agent)
 FACE_PRESETS.pAgentFace = { name: 'Dot face', icon: 'agent', parts: [['agent', { name: 'Dot face', look: 'face', mood: 'happy' }]] };
 FACE_PRESETS.pAgentOrb = { name: 'Dot orb', icon: 'agent', parts: [['agent', { name: 'Dot orb', look: 'orb', mood: 'think' }]] };

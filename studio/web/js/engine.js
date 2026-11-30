@@ -10,7 +10,7 @@
 // on a layer with a link, HaloWatch's transition, back with a swipe up from the bottom edge; the gallery (a swipe up on
 // the face), its cards, the Android 16 transition, back with a swipe from the left edge.
 import { BOARD, TW, TH, ROUND, WATCH, lacks } from './screen.js';
-import { state, KIND_INDEX, FX, KINDS, ICONS, TAPS, RADIO_LINKED, fnOf, timeOf, zoneShift, citiesOf, weatherOf, CLOCK_LOOKS, clockLook, WXLOOKS, swipeSide, AGENT_MOODS } from './state.js';
+import { state, KIND_INDEX, FX, KINDS, ICONS, TAPS, RADIO_LINKED, fnOf, timeOf, zoneShift, citiesOf, weatherOf, CLOCK_LOOKS, clockLook, WXLOOKS, swipeSide, AGENT_MOODS, GAUGES, GAUGE_LOOKS } from './state.js';
 
 const PERIOD = 1000 / 60;
 // Pictures put on the page since it opened (all copies): the overlay draws again only after one (a layer's box may have
@@ -40,6 +40,7 @@ export const fontKey = (l) => (l.type === 'sclock' ? scKey(l, 0) : NO_FONT.has(l
 const WXW_SMALL = new Set(['wxdigits', 'wxcurve', 'wxbaro', 'wxwear', 'wxbuddy', 'wxweek']);  // (the weather widgets' small words)
 const font2Key = (l) => (l.type === 'sclock' ? scKey(l, 1) : l.type === 'steps' ? `font2|steps|${l.scale}`  // the Steps pill's shoe, the info line's
   : WXW_SMALL.has(l.type) ? `font2|${l.type}|${l.size2}`
+  : l.type === 'gauge' ? `font2|gauge|${l.size2}`  // (a car gauge's words)
   : l.type === 'rname' ? `font2|rname|${l.size}|${l.weight}|${l.width}`  // (the Radio's long name: smaller, in three lines)
   : l.type === 'infoline' && l.format === 'icons' ? `font2|infoline|${l.size}`
   : !ROUND && (l.type === 'weekarc' || l.type === 'forecast') ? `font2|${l.type}|${l.size}` : null);
@@ -55,8 +56,9 @@ const P2 = { curve: (l) => CURVE_I.indexOf(l.what), stepring: (l) => l.radius, i
   rname: (l) => l.span2 ?? l.span ?? 0,  // (the station's top line: its width)
   rbtn: (l) => (l.what === 'volume' ? 1 : 0), rrays: (l) => Math.max(0, ['both', 'left', 'right'].indexOf(l.sides)),  // (radio.h)
   wxdigits: (l) => (l.lines === false ? 1 : 0), wxpixel: (l) => (l.clock === false ? 0 : 1),  // (wxwidgets.h)
-  agent: (l) => (l.look === 'orb' ? 1 : 0) };  // (agent.h: its look)
-const P3 = { curve: (l) => l.angle, weekarc: (l) => l.angle ?? 0, forecast: (l) => l.angle ?? 0,
+  agent: (l) => (l.look === 'orb' ? 1 : 0),  // (agent.h: its look)
+  gauge: (l) => Math.max(0, GAUGES.findIndex(([k]) => k === l.what)) + 16 * Math.max(0, GAUGE_LOOKS.findIndex(([k]) => k === l.look)) };  // (gauge.h)
+const P3 = { gauge: (l) => l.warn ?? 0, curve: (l) => l.angle, weekarc: (l) => l.angle ?? 0, forecast: (l) => l.angle ?? 0,
   agent: (l) => (l.mood === 'all' ? 12 : Math.max(0, (AGENT_MOODS[l.look] || []).findIndex(([m]) => m === l.mood))) };  // (agent.h: its mood, 12 — all in turn)
 for (const k of Object.keys(WXLOOKS)) P3[k] = (l) => Math.max(0, WXLOOKS[k].findIndex(([v]) => v === l.look));  // (wxwidgets.h: the layout)
 
@@ -297,7 +299,7 @@ export class Engine {
         kind: KIND_INDEX[l.type], dx: Math.fround(l.dx), dy: Math.fround(l.dy), k: Math.fround(l.scale ?? 1),
         c: parseInt((l.color || '#000000').slice(1), 16), c2: parseInt((l.color2 || '#000000').slice(1), 16), sp: l.spacing ?? 0,
         font, icons, font2, font3, font4, c3: parseInt((l.color3 || '#000000').slice(1), 16),
-        tap: to > 0 ? to : -1, fx: FX[l.tap?.fx]?.index ?? 1, p: Math.fround(l.goal ?? l.count ?? l.radius ?? l.angle ?? l.gap ?? l.span ?? 0), hidden: !!l.hidden,
+        tap: to > 0 ? to : -1, fx: FX[l.tap?.fx]?.index ?? 1, p: Math.fround(l.goal ?? l.count ?? l.radius ?? l.angle ?? l.gap ?? l.span ?? l.max ?? 0), hidden: !!l.hidden,
         p2: Math.fround(P2[l.type] ? P2[l.type](l) : l.twinkle ?? SPARKLES[l.sparkles] ?? ((l.type === 'steps' || l.type === 'weather') && l.pill === false ? 1 : 0)),
         p3: Math.fround(P3[l.type] ? P3[l.type](l) : l.meteors ?? l.rainbow ?? 0),
         t: l.text ?? '', u: l.subtitle ?? '', i: l.icon && ICONS[l.icon] ? String.fromCodePoint(ICONS[l.icon]) : '',

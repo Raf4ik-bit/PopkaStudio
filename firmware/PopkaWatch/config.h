@@ -12,3 +12,5 @@
 #define FN_WXW 0x00
 // The agent's moods (agent.h): a bit a look the project has — 1 the dot face, 2 the dot orb (none — not in the firmware)
 #define FN_AGENT 0
+// The car's gauges (gauge.h, can.h): 1 — the project has one (the CAN reader is built in)
+#define FN_GAUGE 0

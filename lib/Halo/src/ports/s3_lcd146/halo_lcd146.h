@@ -37,10 +37,10 @@
 #define HALO_EXIO_LCD_RST 1  // EXIO2
 #define HALO_EXIO_SD_D3 3    // EXIO4: the card's D3 (the wiki says EXIO3; Waveshare's code drives EXIO4)
 
-// The QSPI clock. The SPD2010's datasheet allows 80 MHz for writes; Waveshare's demos run it at 80 MHz too. A board
-// that shows noise can be built slower: -DHALO_LCD146_SPI_HZ=40000000
+// The QSPI clock: 40 MHz, as Waveshare's own demo (SPI mode 3, 40 MHz). At 80 MHz the board showed black lines and
+// ripples in fast page swipes (30 Nov 2026); -DHALO_LCD146_SPI_HZ=80000000 to try it again
 #ifndef HALO_LCD146_SPI_HZ
-#define HALO_LCD146_SPI_HZ 80000000
+#define HALO_LCD146_SPI_HZ 40000000
 #endif
 
 // ---------- The display (halo_lcd146_display.cpp) ----------

@@ -11,7 +11,7 @@ import {
   setWeather, WX_MAX, moveCity, isGallery, galleryFor, SECTIONS, sectionParts, sectionPart, addSection, addAbout, DEVS, SECTION_PATH, titleOf, subGallery, keepHead, gamesGallery, newList, stepsSet, STEP_FAMILY,
   savedFaces, saveFace, removeFace, faceLayers, SWIPES, swipeOf, setSwipe, swipeWords,
   roomFor, relayClock, relaySizes, WXW, wxLooksOf, FACE_PRESETS, FOUR_SIDES, CURVES, INFOS, PIXEL_ART, SHADE_LOOKS, CLOCK_LOOKS, clockLook,
-  RADIO_PARTS, isRadio, allowedOn, RADIO_LINKED, radioTarget, AGENT_LOOKS, AGENT_MOODS,
+  RADIO_PARTS, isRadio, allowedOn, RADIO_LINKED, radioTarget, AGENT_LOOKS, AGENT_MOODS, GAUGES, GAUGE_LOOKS,
 } from './state.js';
 import { thumb } from './previews.js';
 import { openWifi, needWifi } from './wifi.js';
@@ -67,6 +67,7 @@ const ICON = {
   forecast: '<svg viewBox="0 0 16 16"><path d="M3 11a2 2 0 0 1 .4-4 3 3 0 0 1 5.8.9A1.6 1.6 0 1 1 9.6 11z"/><path d="M11.5 3.5v1M14 6h-1M13.3 4.2l-.7.7"/></svg>',
   dateframe: '<svg viewBox="0 0 16 16"><path d="M4 4.5h8M4 11.5h8M6 2.5h4M6 13.5h4"/></svg>',
   dotclock: '<svg viewBox="0 0 16 16"><path d="M3 5h.01M3 8h.01M3 11h.01M6 5h.01M6 11h.01M8 6.5h.01M8 9.5h.01M10 5h.01M10 8h.01M10 11h.01M13 5h.01M13 8h.01M13 11h.01"/></svg>',
+  gauge: '<svg viewBox="0 0 16 16"><path d="M2.5 11.5a6 6 0 1 1 11 0"/><path d="M8 9.5l3-4"/><circle cx="8" cy="9.5" r=".8"/></svg>',
   agent: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M5.8 7h.01M10.2 7h.01M5.9 10c1.2 1 3 1 4.2 0"/></svg>',
   wxdigits: '<svg viewBox="0 0 16 16"><path d="M1.5 6a2 2 0 1 1 3.4 1.4L1.5 12h4M10 12V4L7.5 9.5H12"/><circle cx="14" cy="4.5" r="1.2"/></svg>',
   wxcurve: '<svg viewBox="0 0 16 16"><path d="M1.5 11c2-4 3.5-6 5.5-6s2.5 3 4.5 3 2.5-1.5 3-2.5M1.5 14h13"/></svg>',
@@ -200,7 +201,8 @@ const SHELVES = {
     { name: 'Battery', icon: 'battery', items: ['pBatRing', 'pBatArc'] },
     { name: 'Combined', icon: 'infoline', items: ['pDateSteps', 'pInfoWords', 'pInfoShort', 'pInfoIcons'] },  // (several at once)
     { name: 'Backgrounds', icon: 'stars', items: ['stars', 'parrot'] },
-    { name: 'Agent', icon: 'agent', items: ['pAgentFace', 'pAgentOrb'] },  // (agent.h: a look each, its moods in the panel)
+    { name: 'Agent', icon: 'agent', items: ['pAgentFace', 'pAgentOrb'] },
+    { name: 'Car', icon: 'gauge', items: ['pCarRpm', 'pCarSpeed', 'pCarOil', 'pCarCoolant', 'pCarVolts', 'pCarBoost'] },  // (gauge.h: over CAN)  // (agent.h: a look each, its moods in the panel)
     // the Radio's main screen's parts: onto its screen only (state.js allowedOn)
     { name: 'Radio', icon: 'radio', items: ['rtime', 'rname', 'rsong', 'rbtn', 'rline', 'rrays', 'rplay'] },
   ],
@@ -1464,6 +1466,23 @@ function layerProps(stage, l) {
       choice('Mood', l.mood, [...AGENT_MOODS[l.look], ['all', 'All in turn']], (v) => change(() => { l.mood = v; }, { structure: true })),
       scale('Size'),
       color('Dots', () => l.color, upd('color'), 'color')));
+  } else if (l.type === 'gauge') {  // (a car's gauge: what it shows, its look, its scale, the warning; the number's font)
+    const top = Math.max(1, l.max), step = top > 1000 ? 100 : top > 50 ? 5 : 0.1;
+    groups.push(h('div', { class: 'group' }, h('h3', {}, 'Gauge'),
+      choice('Shows', l.what, GAUGES.map(([k, n]) => [k, n]), (v) => change(() => {
+        const g = GAUGES.find(([k]) => k === v);
+        l.what = v, l.max = g[2], l.warn = g[3];
+      }, { structure: true })),
+      segmented('Look', () => l.look, GAUGE_LOOKS, (v) => change(() => { l.look = v; }, { structure: true })),
+      scale('Size'),
+      num('Top of scale', () => l.max, (v, k) => upd('max')(v, k), { step, min: 1, max: 20000, key: 'max' }),
+      num('Warn from', () => l.warn, (v, k) => upd('warn')(v, k), { step, min: 0, max: 20000, key: 'warn' }),
+      color('Accent', () => l.color, upd('color'), 'color'),
+      color('Track', () => l.color2, upd('color2'), 'color2'),
+      color('Warning', () => l.color3, upd('color3'), 'color3')),
+      text('Number'),
+      h('div', { class: 'group' }, h('h3', {}, 'Words'),
+        slider('Size', () => l.size2, (v, k) => upd('size2')(Math.round(v), k), { min: 8, max: 60, unit: 'px', key: 'size2' })));
   } else if (l.type === 'dotclock') {
     groups.push(h('div', { class: 'group' }, h('h3', {}, 'Dots'), scale('Size'),
       color('Lit', () => l.color, upd('color'), 'color'),
