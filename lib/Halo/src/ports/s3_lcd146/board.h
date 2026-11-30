@@ -16,10 +16,12 @@
 // The SPD2010 takes a window only in whole groups of 4 columns (Waveshare's own LVGL demo rounds every area so):
 // a band's columns start at 4n and end at 4m + 3. The round watch's port aligns to 2; this one to 4
 #define HALO_COL_ALIGN 4
-#define HALO_NO_SPEAKER 1  // no sound yet (halo_audio_begin says no): an app's alert is the screen's only (pomodoro.h)
 
-// microSD (SPI, its own bus: SPI3 — SPI2 is the display's). Its CS is on the TCA9554 expander (EXIO3), not a GPIO:
-// HALO_SD_CS stays undefined until the Music player can drive a CS through the expander (music_sd.h)
-#define HALO_LCD146_SD_MOSI 17
-#define HALO_LCD146_SD_SCK 14
-#define HALO_LCD146_SD_MISO 16
+// microSD on SDMMC, 1-bit (as Waveshare's SD_Card): CLK 14, CMD 17, D0 16; its D3 is the expander's EXIO4, held
+// high from the start (halo_lcd146_touch.cpp). HALO_SD_CS only says "this board has a card" to the Music player
+#define HALO_SD_MMC 1
+#define HALO_SD_CLK 14
+#define HALO_SD_CMD 17
+#define HALO_SD_D0 16
+#define HALO_SD_CS -1
+

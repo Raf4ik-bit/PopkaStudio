@@ -694,6 +694,8 @@ bool halo_begin(HaloUpdate update, HaloDraw draw, const HaloConfig &c) {
   if (!hd_begin(cfg.bus_hz, cfg.buffers, cfg.brightness)) return hc_boot_done(), false;
   hc_stage(4);
   if (cfg.touch) ht_begin();
+  hr_begin();   // the clock chip (PCF85063, on the touch's bus: after ht_begin)
+  hb_begin();   // battery, PWR button, the free GPIOs (halo_lcd146_system.cpp)
   pinMode(0, INPUT_PULLUP);  // кнопка BOOT
   hc_stage(5);
   hc_boot_done();
@@ -729,6 +731,7 @@ bool halo_begin(HaloUpdate update, HaloDraw draw, const HaloConfig &c) {
 
 void halo_loop() {
   hc_loop();
+  hr_tick();
   if (report_ready) {
     const Stats &s = report;
     const float sec = cfg.report_ms / 1000.0f;

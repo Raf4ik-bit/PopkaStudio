@@ -35,7 +35,7 @@
 // The expander's outputs, as Waveshare's demo numbers them: EXIOn is the chip's bit n − 1
 #define HALO_EXIO_TP_RST 0   // EXIO1
 #define HALO_EXIO_LCD_RST 1  // EXIO2
-#define HALO_EXIO_SD_CS 2    // EXIO3
+#define HALO_EXIO_SD_D3 3    // EXIO4: the card's D3 (the wiki says EXIO3; Waveshare's code drives EXIO4)
 
 // The QSPI clock. The SPD2010's datasheet allows 80 MHz for writes; Waveshare's demos run it at 80 MHz too. A board
 // that shows noise can be built slower: -DHALO_LCD146_SPI_HZ=40000000
@@ -66,6 +66,14 @@ bool hx_begin();                             // the bus and the TCA9554: all its
 void hx_set(int bit, bool high);             // one expander output
 struct i2c_master_dev_t;
 i2c_master_dev_t *ht_i2c_device(uint8_t addr);  // one more device on the bus (400 kHz); nullptr — it did not answer
+
+// ---------- Battery, PWR, GPIOs (halo_lcd146_system.cpp); the clock chip (halo_lcd146_rtc.cpp) ----------
+#define HALO_PIN_BAT_ADC 8   // the battery through a 1:3 divider
+#define HALO_PIN_PWR_KEY 6   // PWR button, low when pressed
+#define HALO_PIN_PWR_HOLD 7  // high — the board keeps its battery power on
+void hb_begin();
+void hr_begin();  // the system clock from the chip, when it has a time
+void hr_tick();   // halo_loop: the chip follows the system clock's jumps
 
 // ---------- Sleep and buttons (halo_lcd146_system.cpp, halo_lcd146_frame.cpp) ----------
 void hp_frame_end();     // the engine, once the frame is on the screen: asked to sleep — "pretend" and watch the wake-ups
