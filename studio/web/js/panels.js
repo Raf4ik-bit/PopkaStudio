@@ -11,7 +11,7 @@ import {
   setWeather, WX_MAX, moveCity, isGallery, galleryFor, SECTIONS, sectionParts, sectionPart, addSection, addAbout, DEVS, SECTION_PATH, titleOf, subGallery, keepHead, gamesGallery, newList, stepsSet, STEP_FAMILY,
   savedFaces, saveFace, removeFace, faceLayers, SWIPES, swipeOf, setSwipe, swipeWords,
   roomFor, relayClock, relaySizes, WXW, wxLooksOf, FACE_PRESETS, FOUR_SIDES, CURVES, INFOS, PIXEL_ART, SHADE_LOOKS, CLOCK_LOOKS, clockLook,
-  RADIO_PARTS, isRadio, allowedOn, RADIO_LINKED, radioTarget, AGENT_LOOKS, AGENT_MOODS, GAUGES, GAUGE_LOOKS,
+  RADIO_PARTS, isRadio, allowedOn, RADIO_LINKED, radioTarget, AGENT_LOOKS, AGENT_MOODS, GAUGES, GAUGE_LOOKS, NEEDLES,
 } from './state.js';
 import { thumb } from './previews.js';
 import { openWifi, needWifi } from './wifi.js';
@@ -1365,9 +1365,9 @@ function layerProps(stage, l) {
   }
   const text = (title, ...extra) => h('div', { class: 'group' }, h('h3', {}, title),
     slider('Size', () => l.size, upd('size'), { min: 8, max: 300, unit: 'px', key: 'size' }),
-    slider('Weight', () => l.weight, upd('weight'), { min: 100, max: 1000, step: 10, key: 'weight' }),
-    slider('Width', () => l.width, upd('width'), { min: 25, max: 151, key: 'width' }),
-    slider('Spacing', () => l.spacing, upd('spacing'), { min: -20, max: 40, unit: 'px', key: 'spacing' }),
+    slider('Weight', () => l.weight ?? 700, upd('weight'), { min: 100, max: 1000, step: 10, key: 'weight' }),
+    slider('Width', () => l.width ?? 100, upd('width'), { min: 25, max: 151, key: 'width' }),
+    slider('Spacing', () => l.spacing ?? 0, upd('spacing'), { min: -20, max: 40, unit: 'px', key: 'spacing' }),
     ...extra);
   const scale = (label) => slider(label, () => Math.round(l.scale * 100), (v, k) => upd('scale')(Math.round(v) / 100, k), { min: 30, max: 300, unit: '%', key: 'scale' });
   // A turn round the screen's middle, 0–360° clockwise from the top (kept as -180…180, as the firmware takes it); its
@@ -1466,8 +1466,10 @@ function layerProps(stage, l) {
       choice('Mood', l.mood, [...AGENT_MOODS[l.look], ['all', 'All in turn']], (v) => change(() => { l.mood = v; }, { structure: true })),
       scale('Size'),
       color('Dots', () => l.color, upd('color'), 'color')));
-  } else if (l.type === 'gauge') {  // (a car's gauge: what it shows, its look, its scale, the warning; the number's font)
+  } else if (l.type === 'gauge') {  // (a car's gauge: what it shows, its look, its scale, the warning; its colours, needle, words)
     const top = Math.max(1, l.max), step = top > 1000 ? 100 : top > 50 ? 5 : 0.1;
+    const sw = (label, on, set) => h('div', { class: 'switch-row' }, h('label', {}, label), toggle(on, set, label));
+    const look = l.look, dial = look === 'dial' || look === 'sport';
     groups.push(h('div', { class: 'group' }, h('h3', {}, 'Gauge'),
       choice('Shows', l.what, GAUGES.map(([k, n]) => [k, n]), (v) => change(() => {
         const g = GAUGES.find(([k]) => k === v);
@@ -1477,9 +1479,20 @@ function layerProps(stage, l) {
       scale('Size'),
       num('Top of scale', () => l.max, (v, k) => upd('max')(v, k), { step, min: 1, max: 20000, key: 'max' }),
       num('Warn from', () => l.warn, (v, k) => upd('warn')(v, k), { step, min: 0, max: 20000, key: 'warn' }),
-      color('Accent', () => l.color, upd('color'), 'color'),
-      color('Track', () => l.color2, upd('color2'), 'color2'),
-      color('Warning', () => l.color3, upd('color3'), 'color3')),
+      textField('Words', () => l.label ?? '', (v, k) => upd('label')(v.slice(0, 24), k), 'label')),
+      h('div', { class: 'group' }, h('h3', {}, 'Colours'),
+        color(look === 'bar' || look === 'arc' ? 'Fill' : 'Sweep', () => l.color, upd('color'), 'color'),
+        look !== 'number' ? color('Track', () => l.color2, upd('color2'), 'color2') : null,
+        color('Warning', () => l.color3, upd('color3'), 'color3'),
+        color('Numbers', () => l.numbers ?? '#F2F2F2', upd('numbers'), 'numbers'),
+        dial ? color('Ticks', () => l.ticks ?? '#FFFFFF', upd('ticks'), 'ticks') : null,
+        look === 'sport' ? color('Face', () => l.face ?? '#0E0E0E', upd('face'), 'face') : null,
+        look === 'sport' ? color('Bezel', () => l.bezel ?? '#383838', upd('bezel'), 'bezel') : null),
+      dial ? h('div', { class: 'group' }, h('h3', {}, 'Needle'),
+        segmented('Shape', () => l.needle_style ?? 'line', NEEDLES, (v) => change(() => { l.needle_style = v; }, { structure: true })),
+        sw('Own colour', !!l.needle, (v) => change(() => { l.needle = v ? (l.needle || l.color) : ''; }, { structure: true })),
+        l.needle ? color('Colour', () => l.needle, upd('needle'), 'needle') : null,
+        look === 'sport' ? sw('Glow', l.glow !== false, (v) => change(() => { l.glow = v; }, { structure: true })) : null) : null,
       text('Number'),
       h('div', { class: 'group' }, h('h3', {}, 'Words'),
         slider('Size', () => l.size2, (v, k) => upd('size2')(Math.round(v), k), { min: 8, max: 60, unit: 'px', key: 'size2' })));

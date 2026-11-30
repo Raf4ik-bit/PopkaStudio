@@ -115,14 +115,18 @@ export const KINDS = {
   // A car's gauge (gauge.h, can.h; 30 Nov 2026): what it shows over CAN (GAUGES), its look (GAUGE_LOOKS), the scale's top
   // and the warning (0 — none); the accent, the track, the warning's color; the number's font and the words' size
   gauge: { group: 'car', name: 'Gauge', sub: 'A car gauge over CAN: RPM, speed, temperatures, volts', what: 'rpm', look: 'dial', scale: 1,
-    max: 8000, warn: 6500, color: '#4FC3F7', color2: '#2A2B2E', color3: '#FF5252', size: 64, weight: 700, width: 100, spacing: 0, size2: 20 },
+    max: 8000, warn: 6500, color: '#4FC3F7', color2: '#2A2B2E', color3: '#FF5252', size: 64, weight: 700, width: 100, spacing: 0, size2: 20,
+    // its own words ('' — the value's), and its style (engine.js gaugeStyle): the needle ('' — the accent), the face,
+    // the bezel, the ticks, the numbers; the needle's shape (NEEDLES) and glow
+    label: '', needle: '', face: '#0E0E0E', bezel: '#383838', ticks: '#FFFFFF', numbers: '#F2F2F2', needle_style: 'line', glow: true },
 };
 // The car's gauges (studio.py GAUGES, GAUGE_LOOKS; gauge.h — the same order): what one shows — its name, the scale's
 // top and the warning it starts with; its looks
 export const GAUGES = [['rpm', 'RPM', 8000, 6500], ['speed', 'Speed', 260, 0], ['coolant', 'Coolant °C', 130, 110],
   ['oil', 'Oil °C', 150, 130], ['intake', 'Intake °C', 80, 60], ['volts', 'Battery V', 16, 0], ['throttle', 'Throttle %', 100, 0],
   ['boost', 'Boost bar', 2, 1.6], ['fuel', 'Fuel %', 100, 0]];
-export const GAUGE_LOOKS = [['dial', 'Dial'], ['arc', 'Arc'], ['bar', 'Bar'], ['number', 'Number'], ['sport', 'Sport']];
+export const NEEDLES = [['line', 'Line'], ['thin', 'Thin'], ['wide', 'Wide'], ['taper', 'Taper']];  // (studio.py NEEDLES)
+export const GAUGE_LOOKS = [['dial', 'Dial'], ['arc', 'Arc'], ['bar', 'Bar'], ['number', 'Text'], ['sport', 'Sport']];
 // The agent's looks and moods (studio.py AGENT_MOODS, agent.h AG_NAMES — the same order); 'all' — all of them in turn
 export const AGENT_LOOKS = [['face', 'Dot face'], ['orb', 'Dot orb']];
 export const AGENT_MOODS = {

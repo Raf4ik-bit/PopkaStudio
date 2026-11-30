@@ -206,6 +206,15 @@ LOOKS["agent"] = AGENT_LOOKS
 # The car's gauges (gauge.h, can.h): what one shows (GG_RPM … — the same order) and its look (GG_DIAL …)
 GAUGES = ("rpm", "speed", "coolant", "oil", "intake", "volts", "throttle", "boost", "fuel")
 GAUGE_LOOKS = ("dial", "arc", "bar", "number", "sport")
+NEEDLES = ("line", "thin", "wide", "taper")  # a gauge's needle (gauge.h GG_N_LINE …)
+
+
+def gauge_style(layer):
+    """A gauge's style for gauge.h (FaceLayer.sub): five colours, six hex digits each ("......" — the default), then the
+    needle's shape and its glow (1 / 0) — as the page's engine.js gaugeStyle."""
+    hexes = "".join((layer.get(k) or "......").lstrip("#").upper() if layer.get(k) else "......"
+                    for k in ("needle", "face", "bezel", "ticks", "numbers"))
+    return hexes + str(NEEDLES.index(layer.get("needle_style", "line"))) + ("1" if layer.get("glow", True) else "0")
 WHATS["gauge"] = GAUGES
 LOOKS["gauge"] = GAUGE_LOOKS
 
@@ -374,7 +383,11 @@ DEFAULTS = {
     # A car's gauge (gauge.h; Layers → Car): what it shows, its look, the scale's top (max) and the warning (warn, 0 —
     # none); the accent, the track, the warning's color; the number's font (size …) and the words' (size2)
     "gauge": {"name": "Gauge", "what": "rpm", "look": "dial", "scale": 1, "max": 8000, "warn": 6500, "color": "#4FC3F7",
-              "color2": "#2A2B2E", "color3": "#FF5252", "size": 64, "weight": 700, "width": 100, "size2": 20},
+              "color2": "#2A2B2E", "color3": "#FF5252", "size": 64, "weight": 700, "width": 100, "size2": 20,
+              # its own words instead of the value's (""), and its style (gauge_style): the needle ("" — the accent),
+              # the face, the bezel, the ticks, the numbers; the needle's shape and glow
+              "label": "", "needle": "", "face": "#0E0E0E", "bezel": "#383838", "ticks": "#FFFFFF", "numbers": "#F2F2F2",
+              "needle_style": "line", "glow": True},
     # The weather widgets (wxwidgets.h): the main font (size …) and a second one for the small words (size2); scale —
     # the icons' size (Curve, Week), the picture's (Wear, Buddy, Pixels)
     "wxdigits": {"look": "side", "name": "Weather digits", "size": 214, "weight": 760, "width": 100, "spacing": -6, "size2": 16,
@@ -708,6 +721,14 @@ def clean_layer(raw):
             layer[key] = DEFAULTS[kind][key]
     if kind == "forecast" and re.fullmatch(r"#[0-9a-fA-F]{6}", str(raw.get("color3", ""))):  # (a rectangle's: its line)
         layer["color3"] = raw["color3"]
+    if kind == "gauge":  # (its colours: #RRGGBB, the needle's may be "" — the accent; its shape: one of NEEDLES)
+        for key in ("needle", "face", "bezel", "ticks", "numbers"):
+            if not re.fullmatch(r"#[0-9a-fA-F]{6}", str(layer[key])) and not (key == "needle" and layer[key] == ""):
+                layer[key] = DEFAULTS[kind][key]
+        if layer["needle_style"] not in NEEDLES:
+            layer["needle_style"] = "line"
+        layer["glow"] = bool(layer["glow"])
+        layer["label"] = "".join(c for c in str(layer["label"]) if " " <= c <= "~")[:24]
     for key in ("text", "subtitle"):  # the gallery's fonts have Latin letters (and punctuation)
         if key in layer:
             layer[key] = "".join(c for c in str(layer[key]) if " " <= c <= "~")[:TEXT_LEN - 1]
@@ -1426,7 +1447,8 @@ def font2_spec(layer, rect=False):
     if layer["type"] in WXW_SMALL:  # (the weather widgets' small words)
         return f"GoogleSansFlex.ttf  {layer['size2']}  {WXW_SMALL[layer['type']]}  @wght=620,wdth=104,ROND=100"
     if layer["type"] == "gauge":  # (a car gauge's words: RPM, OIL °C, … DEMO)
-        return f'GoogleSansFlex.ttf  {layer["size2"]}  "ABCDEFHIKLMNOPRSTUVY%°/ 0123456789-.x"  @wght=620,wdth=104,ROND=100'
+        extra = "".join(sorted(set(layer.get("label", "")) - set('ABCDEFHIKLMNOPRSTUVY%/ 0123456789-.x"\\')))
+        return f'GoogleSansFlex.ttf  {layer["size2"]}  "ABCDEFHIKLMNOPRSTUVY%°/ 0123456789-.x{extra}"  @wght=620,wdth=104,ROND=100'
     if layer["type"] == "rname":  # (a long name: three lines, smaller — as 32 px is to 52)
         small = dict(layer, size=max(8, round(layer["size"] * 32 / 52)))
         return font_spec(small, rect)
@@ -1622,7 +1644,7 @@ def live_key(layer, home, rect=False):
     kind = layer["type"]
     tap = layer["tap"] if home or kind in TAPS or kind in RADIO_LINKED or kind == "display" else None  # (a rectangle's Settings: its row About)
     return live_hash([kind, font_spec(layer, rect), font2_spec(layer, rect), *(f for f in more_fonts(layer, rect) if f), icon_set(layer, rect), layer.get("text"),
-                      layer.get("subtitle"), layer.get("icon"), tap, uses_steps(layer, rect)], 4)
+                      layer.get("subtitle"), layer.get("icon"), layer.get("label"), gauge_style(layer) if kind == "gauge" else None, tap, uses_steps(layer, rect)], 4)
 
 
 def live_shape(project, screens):
@@ -1843,6 +1865,10 @@ def write_sketch(project, folder, meta=None):
             elif kind == "rbtn":  # (the Radio's button: its word and icon; p2 — what it opens)
                 text = (f", {c_string(layer.get('text') or '')}, nullptr, {c_string(chr(ICONS[layer['icon']]))}, 0x{n['c3']:06X}, "
                         f"nullptr, {cfloat(n['p2'])}, {cfloat(n['p3'])}")
+            elif kind == "gauge":  # (its own words and its style — gauge.h; the third color, the words' font, p2, p3)
+                f2 = f"&{fonts[font2_spec(layer, rect)]}"
+                text = (f", {c_string(layer.get('label') or '')}, {c_string(gauge_style(layer))}, nullptr, 0x{n['c3']:06X}, "
+                        f"{f2}, {cfloat(n['p2'])}, {cfloat(n['p3'])}")
             else:  # no text; the third color, the second font (the Steps pill's shoe, the info line's), p2, p3
                 f2 = f"&{fonts[font2_spec(layer, rect)]}" if font2_spec(layer, rect) else "nullptr"
                 text = f", nullptr, nullptr, nullptr, 0x{n['c3']:06X}, {f2}, {cfloat(n['p2'])}, {cfloat(n['p3'])}"

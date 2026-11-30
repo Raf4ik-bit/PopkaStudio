@@ -10,7 +10,7 @@
 // on a layer with a link, HaloWatch's transition, back with a swipe up from the bottom edge; the gallery (a swipe up on
 // the face), its cards, the Android 16 transition, back with a swipe from the left edge.
 import { BOARD, TW, TH, ROUND, WATCH, lacks } from './screen.js';
-import { state, KIND_INDEX, FX, KINDS, ICONS, TAPS, RADIO_LINKED, fnOf, timeOf, zoneShift, citiesOf, weatherOf, CLOCK_LOOKS, clockLook, WXLOOKS, swipeSide, AGENT_MOODS, GAUGES, GAUGE_LOOKS } from './state.js';
+import { state, KIND_INDEX, FX, KINDS, ICONS, TAPS, RADIO_LINKED, fnOf, timeOf, zoneShift, citiesOf, weatherOf, CLOCK_LOOKS, clockLook, WXLOOKS, swipeSide, AGENT_MOODS, GAUGES, GAUGE_LOOKS, NEEDLES } from './state.js';
 
 const PERIOD = 1000 / 60;
 // Pictures put on the page since it opened (all copies): the overlay draws again only after one (a layer's box may have
@@ -38,9 +38,13 @@ const scKey = (l, n) => (clockLook(l)[4] > n ? `font${n + 1}|sclock|${l.look}|${
 export const fontKey = (l) => (l.type === 'sclock' ? scKey(l, 0) : NO_FONT.has(l.type) || KINDS[l.type].fixed ? null
   : PILLS.has(l.type) ? `font|${l.type}|${l.scale}` : `font|${l.type}|${l.size}|${l.weight}|${l.width}`);
 const WXW_SMALL = new Set(['wxdigits', 'wxcurve', 'wxbaro', 'wxwear', 'wxbuddy', 'wxweek']);  // (the weather widgets' small words)
+// A gauge's style for gauge.h (FaceLayer.sub; studio.py gauge_style): five colours ('......' — the default), the needle's
+// shape and its glow
+const gaugeStyle = (l) => ['needle', 'face', 'bezel', 'ticks', 'numbers'].map((k) => (l[k] ? l[k].slice(1).toUpperCase() : '......')).join('')
+  + Math.max(0, NEEDLES.findIndex(([k]) => k === (l.needle_style ?? 'line'))) + (l.glow === false ? '0' : '1');
 const font2Key = (l) => (l.type === 'sclock' ? scKey(l, 1) : l.type === 'steps' ? `font2|steps|${l.scale}`  // the Steps pill's shoe, the info line's
   : WXW_SMALL.has(l.type) ? `font2|${l.type}|${l.size2}`
-  : l.type === 'gauge' ? `font2|gauge|${l.size2}`  // (a car gauge's words)
+  : l.type === 'gauge' ? `font2|gauge|${l.size2}|${l.label ?? ''}`  // (a car gauge's words)
   : l.type === 'rname' ? `font2|rname|${l.size}|${l.weight}|${l.width}`  // (the Radio's long name: smaller, in three lines)
   : l.type === 'infoline' && l.format === 'icons' ? `font2|infoline|${l.size}`
   : !ROUND && (l.type === 'weekarc' || l.type === 'forecast') ? `font2|${l.type}|${l.size}` : null);
@@ -286,7 +290,7 @@ export class Engine {
           if (icons === undefined) icons = was.icons;
         }
         if (font2Key(l)) {
-          font2 = this.slot('font', font2Key(l), { type: l.type, scale: l.scale, size: l.size, size2: l.size2, weight: l.weight, width: l.width, format: l.format, look: l.look, part: 'icon', board: BOARD.id });
+          font2 = this.slot('font', font2Key(l), { type: l.type, scale: l.scale, size: l.size, size2: l.size2, weight: l.weight, width: l.width, format: l.format, look: l.look, label: l.label, part: 'icon', board: BOARD.id });
           if (font2 === undefined) font2 = was.font2;
         }
         this.applied.set(l.id, { font, icons, font2, font3, font4 });
@@ -302,7 +306,7 @@ export class Engine {
         tap: to > 0 ? to : -1, fx: FX[l.tap?.fx]?.index ?? 1, p: Math.fround(l.goal ?? l.count ?? l.radius ?? l.angle ?? l.gap ?? l.span ?? l.max ?? 0), hidden: !!l.hidden,
         p2: Math.fround(P2[l.type] ? P2[l.type](l) : l.twinkle ?? SPARKLES[l.sparkles] ?? ((l.type === 'steps' || l.type === 'weather') && l.pill === false ? 1 : 0)),
         p3: Math.fround(P3[l.type] ? P3[l.type](l) : l.meteors ?? l.rainbow ?? 0),
-        t: l.text ?? '', u: l.subtitle ?? '', i: l.icon && ICONS[l.icon] ? String.fromCodePoint(ICONS[l.icon]) : '',
+        t: l.type === 'gauge' ? l.label ?? '' : l.text ?? '', u: l.type === 'gauge' ? gaugeStyle(l) : l.subtitle ?? '', i: l.icon && ICONS[l.icon] ? String.fromCodePoint(ICONS[l.icon]) : '',
       };
     }) }));
     const json = JSON.stringify(all);

@@ -11,6 +11,7 @@
 #define GG_ITEMS 80
 #define GG_NEEDLE 20  // the needle: circles from the hub to the tip, thinner and thinner
 enum : uint8_t { GG_DIAL, GG_ARC, GG_BAR, GG_NUMBER, GG_SPORT };
+enum : uint8_t { GG_N_LINE, GG_N_THIN, GG_N_WIDE, GG_N_TAPER };
 #define GG_TICKS 25   // Sport: the scale's ticks (a number at every fourth)
 #define GG_GLOW 14    // Sport: the needle's glow
 static const float GG_MIN[GG_N] = {0, 0, 40, 40, -20, 10, 0, -1, 0};
@@ -36,6 +37,11 @@ struct GgRun {
   float peak = 0;  // the highest of late: held 2 s, then it sinks back to the needle
   uint32_t peak_t = 0;
   char tl[9][8];  // Sport: the scale's numbers
+  // The style (the layer's sub, from the editor: six hex digits a colour, "......" — the default; then the needle's
+  // shape and its glow): the needle (default — the accent), the face, the bezel, the ticks, the numbers
+  uint32_t c_needle = 0, c_face = 0x0E0E0E, c_bezel = 0x383838, c_ticks = 0xFFFFFF, c_nums = 0xF2F2F2;
+  bool own_needle = false, glow = true;
+  uint8_t needle = 0;  // GG_N_LINE, GG_N_THIN, GG_N_WIDE, GG_N_TAPER
   GgCap cap[GG_CAPS];  // Sport: the ticks, the needle
   int nsplit = 0;      // Sport: the items drawn under the needle (the rest — over it)
 };
@@ -78,6 +84,19 @@ static void gg_layer_build(const FaceScreen &S, int i) {
   R.gg = new GgRun();
   if (L.font) R.gg->mid1 = halo_text_mid(*L.font, "0");
   if (L.font2) R.gg->mid2 = halo_text_mid(*L.font2, "A");
+  // The style: "NNNNNNFFFFFFBBBBBBTTTTTTXXXXXXsg" (see GgRun)
+  GgRun &G = *R.gg;
+  const char *st = L.sub ? L.sub : "";
+  uint32_t *const slot[5] = {&G.c_needle, &G.c_face, &G.c_bezel, &G.c_ticks, &G.c_nums};
+  for (int j = 0; j < 5 && strlen(st) >= (size_t)(j + 1) * 6; j++) {
+    char hex[7];
+    memcpy(hex, st + j * 6, 6), hex[6] = 0;
+    if (!isxdigit((unsigned char)hex[0])) continue;  // ("......" — the default)
+    *slot[j] = strtoul(hex, nullptr, 16);
+    if (j == 0) G.own_needle = true;
+  }
+  if (strlen(st) >= 31) G.needle = constrain(st[30] - '0', 0, 3);
+  if (strlen(st) >= 32) G.glow = st[31] != '0';
 }
 
 static void gg_text(HaloItem &it, const HaloFont *f, const char *s, float mid, float x, float y, uint32_t c, float a,
@@ -191,11 +210,12 @@ static void gg_layout(const FaceScreen &S, int i, float a, const HaloView &v0) {
   const float pfrac = fminf(1, fmaxf(0, (G->peak - mn) / (mx - mn)));
   const bool peak_on = G->has && pfrac - frac > 0.012f;
   const bool hot = thr > 0 && ok && val >= thr;
-  const uint32_t fill = hot ? L.color3 : L.color;
+  const uint32_t fill = hot ? L.color3 : L.color, needle = hot ? L.color3 : G->own_needle ? G->c_needle : L.color;
+  const char *name = L.text && *L.text ? L.text : GG_LABEL[what];  // (the editor's own words, or the value's)
   if (!ok) snprintf(G->num, sizeof(G->num), "--");
   else if (what == GG_VOLTS || what == GG_BOOST) snprintf(G->num, sizeof(G->num), "%.1f", fabsf(val) < 0.05f ? 0.0f : val);  // (no "-0.0")
   else snprintf(G->num, sizeof(G->num), "%d", (int)lroundf(val));
-  snprintf(G->lab, sizeof(G->lab), "%s%s", GG_LABEL[what], gg_demo_on() ? " DEMO" : "");
+  snprintf(G->lab, sizeof(G->lab), "%s%s", name, gg_demo_on() ? " DEMO" : "");
   const float cx = CX, cy = CY;
   HaloItem *it = G->it;
   for (int j = 0; j < GG_ITEMS; j++) it[j].alpha = 0;
@@ -216,18 +236,19 @@ static void gg_layout(const FaceScreen &S, int i, float a, const HaloView &v0) {
       if (look == GG_DIAL) {
         for (int j = 0; j < 9; j++) {  // the ticks: dots inside the arc, the big ones at every other
           const float an = A0 + (A1 - A0) * j / 8, rr = R0 - 24 * k;
-          gg_dot(it[3 + j], cx + rr * sinf(an), cy - rr * cosf(an), (j % 2 ? 2.5f : 4.5f) * k, 0xB8B8B8, a, v);
+          gg_dot(it[3 + j], cx + rr * sinf(an), cy - rr * cosf(an), (j % 2 ? 2.5f : 4.5f) * k, G->c_ticks, a, v);
         }
         const float s = sinf(af), c = cosf(af), r0 = 16 * k, r1 = R0 - 28 * k;
         for (int j = 0; j < GG_NEEDLE; j++) {
           const float q = j / (GG_NEEDLE - 1.0f), rr = r0 + (r1 - r0) * q;
-          gg_dot(it[12 + j], cx + rr * s, cy - rr * c, (5.5f - 2.8f * q) * k, fill, a, v);
+          const float nw = G->needle == GG_N_THIN ? 0.6f : G->needle == GG_N_WIDE ? 1.5f : 1;
+          gg_dot(it[12 + j], cx + rr * s, cy - rr * c, (G->needle == GG_N_TAPER ? 7 - 5.5f * q : (5.5f - 2.8f * q) * nw) * k, needle, a, v);
         }
         gg_dot(it[12 + GG_NEEDLE], cx, cy, 13 * k, 0xE8E8E8, a, v);
-        gg_text(it[33], L.font, G->num, G->mid1, cx, cy + 0.52f * R0, hot ? L.color3 : 0xFFFFFF, a, v);
+        gg_text(it[33], L.font, G->num, G->mid1, cx, cy + 0.52f * R0, hot ? L.color3 : G->c_nums, a, v);
         gg_text(it[34], L.font2, G->lab, G->mid2, cx, cy + 0.52f * R0 + fs * 0.62f + fs2 * 0.5f, 0x9E9E9E, a, v);
       } else {
-        gg_text(it[33], L.font, G->num, G->mid1, cx, cy - fs * 0.1f, hot ? L.color3 : 0xFFFFFF, a, v);
+        gg_text(it[33], L.font, G->num, G->mid1, cx, cy - fs * 0.1f, hot ? L.color3 : G->c_nums, a, v);
         gg_text(it[34], L.font2, G->lab, G->mid2, cx, cy + fs * 0.55f + fs2 * 0.5f, 0x9E9E9E, a, v);
       }
       break;
@@ -237,7 +258,7 @@ static void gg_layout(const FaceScreen &S, int i, float a, const HaloView &v0) {
       gg_bar(it[0], cx, y, bw, bh, L.color2, a, v);
       gg_bar(it[1], x0 + bw * frac / 2, y, fmaxf(bh, bw * frac), bh, fill, frac > 0.002f ? a : 0, v);
       if (thr > mn && thr < mx) gg_bar(it[2], x0 + bw * (thr - mn) / (mx - mn), y, 3 * k, bh + 14 * k, L.color3, a, v);
-      gg_text(it[33], L.font, G->num, G->mid1, cx, y - bh / 2 - 12 * k - fs * 0.4f, hot ? L.color3 : 0xFFFFFF, a, v);
+      gg_text(it[33], L.font, G->num, G->mid1, cx, y - bh / 2 - 12 * k - fs * 0.4f, hot ? L.color3 : G->c_nums, a, v);
       gg_text(it[34], L.font2, G->lab, G->mid2, cx, y + bh / 2 + 10 * k + fs2 * 0.5f, 0x9E9E9E, a, v);
       break;
     }
@@ -246,8 +267,8 @@ static void gg_layout(const FaceScreen &S, int i, float a, const HaloView &v0) {
       const float af = A0 + (A1 - A0) * frac, span = mx - mn;
       int n = 0, nc = 0;
       HaloItem &face = it[n++];
-      gg_dot(face, cx, cy, RF, 0x0E0E0E, a, v);
-      gg_arc(it[n++], cx, cy, RF + 4 * k, 8 * k, -HALO_PI, HALO_PI - 0.0001f, 0x383838, a, v);  // the bezel
+      gg_dot(face, cx, cy, RF, G->c_face, a, v);
+      gg_arc(it[n++], cx, cy, RF + 4 * k, 8 * k, -HALO_PI, HALO_PI - 0.0001f, G->c_bezel, a, v);  // the bezel
       gg_arc(it[n++], cx, cy, RS, ws, A0, A1, L.color2, a, v);  // the sweep: its track, its colour up to the needle
       if (thr > mn && thr < mx)  // the red zone: the track there in the warning's colour, dimmed
         gg_arc(it[n++], cx, cy, RS, ws, A0 + (A1 - A0) * (thr - mn) / span, A1, L.color3, a * 0.5f, v);
@@ -260,19 +281,19 @@ static void gg_layout(const FaceScreen &S, int i, float a, const HaloView &v0) {
       for (int j = 0; j < nl; j++) {
         const float q = first + st * j, an = A0 + (A1 - A0) * (q - mn) / span, sn = sinf(an), cs = cosf(an);
         const float r0 = RS - ws / 2 - 14 * k, r1 = RS + ws / 2 + 2 * k, rr = RS - ws / 2 - 38 * k;
-        gg_cap(G->cap[nc++], cx + r0 * sn, cy - r0 * cs, cx + r1 * sn, cy - r1 * cs, 2.6f * k, 0xFFFFFF, a, v);
+        gg_cap(G->cap[nc++], cx + r0 * sn, cy - r0 * cs, cx + r1 * sn, cy - r1 * cs, 2.6f * k, G->c_ticks, a, v);
         snprintf(G->tl[j], sizeof(G->tl[j]), "%g", roundf((kilo ? q / 1000 : q) * 10) / 10);
-        gg_text(it[n++], L.font2, G->tl[j], G->mid2, cx + rr * sn, cy - rr * cs, 0xF2F2F2, a, v, &face);
+        gg_text(it[n++], L.font2, G->tl[j], G->mid2, cx + rr * sn, cy - rr * cs, G->c_nums, a, v, &face);
         for (int m = 1; m < 5; m++) {  // the short ones, up to the scale's top
           const float qm = q + st * m / 5;
           if (qm > mx + st * 0.01f || nc >= GG_CAPS - 4) break;
           const float am = A0 + (A1 - A0) * (qm - mn) / span, sm = sinf(am), cm = cosf(am), rm = RS - ws / 2 - 6 * k;
-          gg_cap(G->cap[nc++], cx + rm * sm, cy - rm * cm, cx + r1 * sm, cy - r1 * cm, 1.3f * k, 0xC8C8C8, a, v);
+          gg_cap(G->cap[nc++], cx + rm * sm, cy - rm * cm, cx + r1 * sm, cy - r1 * cm, 1.3f * k, G->c_ticks, a * 0.8f, v);
         }
       }
       for (int j = nl; j < 9; j++) it[n++].alpha = 0;
-      snprintf(G->lab, sizeof(G->lab), "%s%s%s", GG_LABEL[what], kilo ? " x1000" : "", gg_demo_on() ? " DEMO" : "");
-      gg_text(it[n++], L.font, G->num, G->mid1, cx, cy + 0.56f * RF, hot ? L.color3 : 0xFFFFFF, a, v, &face);
+      snprintf(G->lab, sizeof(G->lab), "%s%s%s", name, kilo && name == GG_LABEL[what] ? " x1000" : "", gg_demo_on() ? " DEMO" : "");
+      gg_text(it[n++], L.font, G->num, G->mid1, cx, cy + 0.56f * RF, hot ? L.color3 : G->c_nums, a, v, &face);
       gg_text(it[n++], L.font2, G->lab, G->mid2, cx, cy + 0.56f * RF + fs * 0.55f + fs2 * 0.45f, 0x9E9E9E, a, v, &face);
       G->nsplit = n;  // over the needle: the hub
       // The needle: a faint wide glow, the needle, a bright core, from a short tail behind the hub to the sweep
@@ -283,9 +304,18 @@ static void gg_layout(const FaceScreen &S, int i, float a, const HaloView &v0) {
         const float ap = A0 + (A1 - A0) * pfrac, ps = sinf(ap), pc = cosf(ap), p0 = RS - ws / 2 - 4 * k, p1 = RS + ws / 2 + 4 * k;
         gg_cap(G->cap[nc++], cx + p0 * ps, cy - p0 * pc, cx + p1 * ps, cy - p1 * pc, 2.4f * k, 0xFFFFFF, peak_on ? a : 0, v);
       }
-      gg_cap(G->cap[nc++], cx + t0 * s, cy - t0 * c, cx + t1 * s, cy - t1 * c, 9 * k, fill, a * 0.22f, v);
-      gg_cap(G->cap[nc++], cx + t0 * s, cy - t0 * c, cx + t1 * s, cy - t1 * c, 3.6f * k, fill, a, v);
-      gg_cap(G->cap[nc++], cx + 30 * k * s, cy - 30 * k * c, cx + (t1 - 6 * k) * s, cy - (t1 - 6 * k) * c, 1.1f * k, 0xFFFFFF, a * 0.55f, v);
+      // its shape: a line (with a bright core), thin, wide, or tapered (wide at the hub, a point at the tip)
+      const float hw = G->needle == GG_N_THIN ? 1.8f : G->needle == GG_N_WIDE ? 6 : G->needle == GG_N_TAPER ? 7 : 3.6f;
+      const float tm = G->needle == GG_N_TAPER ? 0.45f : 1;  // (tapered: the wide part to here, then a thinner one)
+      gg_cap(G->cap[nc++], cx + t0 * s, cy - t0 * c, cx + t1 * s, cy - t1 * c, (hw + 5.5f) * k, needle,
+             G->glow ? a * 0.22f : 0, v);
+      gg_cap(G->cap[nc++], cx + t0 * s, cy - t0 * c, cx + (t0 + (t1 - t0) * tm) * s, cy - (t0 + (t1 - t0) * tm) * c, hw * k,
+             needle, a, v);
+      if (G->needle == GG_N_TAPER)
+        gg_cap(G->cap[nc++], cx + t0 * s, cy - t0 * c, cx + t1 * s, cy - t1 * c, 2.2f * k, needle, a, v);
+      else
+        gg_cap(G->cap[nc++], cx + 30 * k * s, cy - 30 * k * c, cx + (t1 - 6 * k) * s, cy - (t1 - 6 * k) * c, 1.1f * k,
+               0xFFFFFF, G->needle == GG_N_LINE ? a * 0.55f : 0, v);
       gg_dot(it[n++], cx, cy, 24 * k, 0x2C2C2C, a, v);  // the hub
       gg_dot(it[n++], cx, cy, 17 * k, 0x0A0A0A, a, v);
       break;
