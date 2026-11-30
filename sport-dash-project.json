@@ -1,0 +1,297 @@
+{
+ "format": "popkastudio/2",
+ "board": "lcd146",
+ "screens": [
+  {
+   "id": "face",
+   "name": "Dash",
+   "x": 0,
+   "y": 0,
+   "layers": [
+    {
+     "id": "gauge1",
+     "type": "gauge",
+     "hidden": false,
+     "dx": 0,
+     "dy": 0,
+     "name": "Gauge",
+     "what": "rpm",
+     "look": "sport",
+     "scale": 1,
+     "max": 8000,
+     "warn": 6500,
+     "color": "#FF2A2A",
+     "color2": "#2A2A2A",
+     "color3": "#FF5252",
+     "size": 56,
+     "weight": 700,
+     "width": 100,
+     "size2": 22
+    }
+   ]
+  },
+  {
+   "id": "gallery",
+   "name": "Car",
+   "x": 0,
+   "y": 700,
+   "layers": [
+    {
+     "id": "title1",
+     "type": "title",
+     "hidden": false,
+     "dx": 0,
+     "dy": 0,
+     "name": "Title",
+     "text": "Car",
+     "color": "#FFF8EE"
+    },
+    {
+     "id": "card1",
+     "type": "card",
+     "hidden": false,
+     "dx": 0,
+     "dy": 0,
+     "name": "Card",
+     "text": "Speed",
+     "subtitle": "Arc gauge",
+     "icon": "star",
+     "color": "#A8C7FA",
+     "color2": "#2E3034",
+     "live": false,
+     "tap": {
+      "to": "speed",
+      "fx": "a16"
+     }
+    },
+    {
+     "id": "card2",
+     "type": "card",
+     "hidden": false,
+     "dx": 0,
+     "dy": 0,
+     "name": "Card",
+     "text": "Oil",
+     "subtitle": "Bar gauge",
+     "icon": "star",
+     "color": "#A8C7FA",
+     "color2": "#2E3034",
+     "live": false,
+     "tap": {
+      "to": "oil",
+      "fx": "a16"
+     }
+    },
+    {
+     "id": "card3",
+     "type": "card",
+     "hidden": false,
+     "dx": 0,
+     "dy": 0,
+     "name": "Card",
+     "text": "Boost",
+     "subtitle": "Sport gauge",
+     "icon": "star",
+     "color": "#A8C7FA",
+     "color2": "#2E3034",
+     "live": false,
+     "tap": {
+      "to": "boost",
+      "fx": "a16"
+     }
+    },
+    {
+     "id": "card4",
+     "type": "card",
+     "hidden": false,
+     "dx": 0,
+     "dy": 0,
+     "name": "Card",
+     "text": "Coolant",
+     "subtitle": "Temperature",
+     "icon": "star",
+     "color": "#A8C7FA",
+     "color2": "#2E3034",
+     "live": false,
+     "tap": {
+      "to": "coolant",
+      "fx": "a16"
+     }
+    },
+    {
+     "id": "card5",
+     "type": "card",
+     "hidden": false,
+     "dx": 0,
+     "dy": 0,
+     "name": "Card",
+     "text": "Battery",
+     "subtitle": "Volts",
+     "icon": "star",
+     "color": "#A8C7FA",
+     "color2": "#2E3034",
+     "live": false,
+     "tap": {
+      "to": "volts",
+      "fx": "a16"
+     }
+    },
+    {
+     "id": "arc9",
+     "type": "arc",
+     "hidden": false,
+     "dx": 0,
+     "dy": 0,
+     "name": "Top clock",
+     "size": 24,
+     "weight": 620,
+     "width": 104,
+     "spacing": 1,
+     "radius": 219,
+     "color": "#C6C6C6"
+    }
+   ]
+  },
+  {
+   "id": "speed",
+   "name": "Speed",
+   "x": 600,
+   "y": 700,
+   "layers": [
+    {
+     "id": "gauge3",
+     "type": "gauge",
+     "hidden": false,
+     "dx": 0,
+     "dy": 0,
+     "name": "Gauge",
+     "what": "speed",
+     "look": "arc",
+     "scale": 1,
+     "max": 260,
+     "warn": 0,
+     "color": "#4FC3F7",
+     "color2": "#2A2B2E",
+     "color3": "#FF5252",
+     "size": 96,
+     "weight": 700,
+     "width": 100,
+     "size2": 20
+    }
+   ]
+  },
+  {
+   "id": "oil",
+   "name": "Oil",
+   "x": 1200,
+   "y": 700,
+   "layers": [
+    {
+     "id": "gauge4",
+     "type": "gauge",
+     "hidden": false,
+     "dx": 0,
+     "dy": 0,
+     "name": "Gauge",
+     "what": "oil",
+     "look": "bar",
+     "scale": 1,
+     "max": 150,
+     "warn": 130,
+     "color": "#FFB74D",
+     "color2": "#2A2B2E",
+     "color3": "#FF5252",
+     "size": 72,
+     "weight": 700,
+     "width": 100,
+     "size2": 20
+    }
+   ]
+  },
+  {
+   "id": "boost",
+   "name": "Boost",
+   "x": 1800,
+   "y": 700,
+   "layers": [
+    {
+     "id": "gauge5",
+     "type": "gauge",
+     "hidden": false,
+     "dx": 0,
+     "dy": 0,
+     "name": "Gauge",
+     "what": "boost",
+     "look": "sport",
+     "scale": 1,
+     "max": 2,
+     "warn": 1.6,
+     "color": "#9C4DFF",
+     "color2": "#2A2A2A",
+     "color3": "#FF5252",
+     "size": 56,
+     "weight": 700,
+     "width": 100,
+     "size2": 22
+    }
+   ]
+  },
+  {
+   "id": "volts",
+   "name": "Battery",
+   "x": 2400,
+   "y": 700,
+   "layers": [
+    {
+     "id": "gauge6",
+     "type": "gauge",
+     "hidden": false,
+     "dx": 0,
+     "dy": 0,
+     "name": "Gauge",
+     "what": "volts",
+     "look": "number",
+     "scale": 1,
+     "max": 16,
+     "warn": 0,
+     "color": "#FFF176",
+     "color2": "#2A2B2E",
+     "color3": "#FF5252",
+     "size": 96,
+     "weight": 700,
+     "width": 100,
+     "size2": 20
+    }
+   ]
+  },
+  {
+   "id": "coolant",
+   "name": "Coolant",
+   "x": 3000,
+   "y": 700,
+   "layers": [
+    {
+     "id": "gauge7",
+     "type": "gauge",
+     "hidden": false,
+     "dx": 0,
+     "dy": 0,
+     "name": "Gauge",
+     "what": "coolant",
+     "look": "arc",
+     "scale": 1,
+     "max": 130,
+     "warn": 110,
+     "color": "#81C784",
+     "color2": "#2A2B2E",
+     "color3": "#FF5252",
+     "size": 96,
+     "weight": 700,
+     "width": 100,
+     "size2": 20
+    }
+   ]
+  }
+ ],
+ "main": "gallery"
+}
