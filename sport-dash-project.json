@@ -26,7 +26,15 @@
      "size": 56,
      "weight": 700,
      "width": 100,
-     "size2": 22
+     "size2": 22,
+     "label": "",
+     "needle": "",
+     "face": "#0E0E0E",
+     "bezel": "#383838",
+     "ticks": "#FFFFFF",
+     "numbers": "#F2F2F2",
+     "needle_style": "line",
+     "glow": true
     }
    ]
   },
@@ -176,7 +184,15 @@
      "size": 96,
      "weight": 700,
      "width": 100,
-     "size2": 20
+     "size2": 20,
+     "label": "",
+     "needle": "",
+     "face": "#0E0E0E",
+     "bezel": "#383838",
+     "ticks": "#FFFFFF",
+     "numbers": "#F2F2F2",
+     "needle_style": "line",
+     "glow": true
     }
    ]
   },
@@ -204,7 +220,15 @@
      "size": 72,
      "weight": 700,
      "width": 100,
-     "size2": 20
+     "size2": 20,
+     "label": "",
+     "needle": "",
+     "face": "#0E0E0E",
+     "bezel": "#383838",
+     "ticks": "#FFFFFF",
+     "numbers": "#F2F2F2",
+     "needle_style": "line",
+     "glow": true
     }
    ]
   },
@@ -232,7 +256,15 @@
      "size": 56,
      "weight": 700,
      "width": 100,
-     "size2": 22
+     "size2": 22,
+     "label": "Turbo",
+     "needle": "#FFFFFF",
+     "face": "#0E0E0E",
+     "bezel": "#383838",
+     "ticks": "#FFFFFF",
+     "numbers": "#F2F2F2",
+     "needle_style": "taper",
+     "glow": true
     }
    ]
   },
@@ -260,7 +292,15 @@
      "size": 96,
      "weight": 700,
      "width": 100,
-     "size2": 20
+     "size2": 20,
+     "label": "",
+     "needle": "",
+     "face": "#0E0E0E",
+     "bezel": "#383838",
+     "ticks": "#FFFFFF",
+     "numbers": "#F2F2F2",
+     "needle_style": "line",
+     "glow": true
     }
    ]
   },
@@ -288,7 +328,15 @@
      "size": 96,
      "weight": 700,
      "width": 100,
-     "size2": 20
+     "size2": 20,
+     "label": "",
+     "needle": "",
+     "face": "#0E0E0E",
+     "bezel": "#383838",
+     "ticks": "#FFFFFF",
+     "numbers": "#F2F2F2",
+     "needle_style": "line",
+     "glow": true
     }
    ]
   }
