@@ -839,7 +839,7 @@ static void sc_layout(const FaceScreen &S, int i, float a, const HaloView &v) {
       const int TAIL = 50;
       // the screen's frame: inset 30, corners 58, from the top middle clockwise
       auto at = [&](float u, float &x, float &y) {
-        const float x0 = 30, y0 = 30, x1 = W - 30, y1 = HALO_H - 30, r = 58, q = HALO_PI * r / 2;
+        const float x0 = 30, y0 = 30, x1 = W - 30, y1 = (2 * CY) - 30, r = 58, q = HALO_PI * r / 2;
         const float sides[8] = {x1 - r - CX, q, y1 - y0 - 2 * r, q, x1 - x0 - 2 * r, q, y1 - y0 - 2 * r, q};
         float per = x1 - x0 - 2 * r - (x1 - r - CX);
         for (float s : sides) per += s;

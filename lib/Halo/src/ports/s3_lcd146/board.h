@@ -16,6 +16,8 @@
 // The SPD2010 takes a window only in whole groups of 4 columns (Waveshare's own LVGL demo rounds every area so):
 // a band's columns start at 4n and end at 4m + 3. The round watch's port aligns to 2; this one to 4
 #define HALO_COL_ALIGN 4
+// The screens are the 466-px round watch's, drawn 412/466 the size (Halo.h: halo_view_x; the finger — halo_ui.cpp)
+#define HALO_DESIGN_W 466
 
 // microSD on SDMMC, 1-bit (as Waveshare's SD_Card): CLK 14, CMD 17, D0 16; its D3 is the expander's EXIO4, held
 // high from the start (halo_lcd146_touch.cpp). HALO_SD_CS only says "this board has a card" to the Music player

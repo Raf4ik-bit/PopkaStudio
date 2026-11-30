@@ -1053,7 +1053,7 @@ static void dv_layout(const FaceScreen &S, int i, const HaloView &v) {
   R.box[0] = R.box[1] = 7, R.box[2] = R.box[3] = W - 7;  // (the editor: the whole screen)
   R.ax = R.ay = CX;
 #else
-  R.box[0] = R.box[1] = 7, R.box[2] = W - 7, R.box[3] = HALO_H - 7, R.ax = CX, R.ay = CY;
+  R.box[0] = R.box[1] = 7, R.box[2] = W - 7, R.box[3] = (2 * CY) - 7, R.ax = CX, R.ay = CY;
 #endif
   if (!R.dv) return;
 #if HAS_CHARGE

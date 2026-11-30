@@ -570,11 +570,23 @@ struct HaloView {
   float x = 0, y = 0, s = 1, a = 1;  // сдвиг, масштаб от середины экрана, яркость (0 — экран не виден)
   bool over = false;                 // экран поверх другого: при a < 1 — смешиванием (под ним не чёрный)
 };
+// A round board of another size (HALO_DESIGN_W in its board.h: the 1.46″, 412 px) draws the 466-px watch's screens as
+// they are: their places are in the 466-px "design" square, the views the screens get (halo_nav) are scaled by
+// HALO_DK, and the finger comes in design pixels too (halo_ui.cpp). Every other board: design = screen
+#ifdef HALO_DESIGN_W
+#define HALO_VCX (HALO_DESIGN_W / 2.0f)
+#define HALO_VCY (HALO_DESIGN_W / 2.0f)
+#define HALO_DK ((float)HALO_W / HALO_DESIGN_W)
+#else
+#define HALO_VCX (HALO_W / 2.0f)
+#define HALO_VCY (HALO_H / 2.0f)
+#define HALO_DK 1.0f
+#endif
 static inline float halo_view_x(const HaloView &v, float x) {
-  return HALO_W / 2.0f + v.x + (x - HALO_W / 2.0f) * v.s;
+  return HALO_W / 2.0f + v.x + (x - HALO_VCX) * v.s;
 }
 static inline float halo_view_y(const HaloView &v, float y) {
-  return HALO_H / 2.0f + v.y + (y - HALO_H / 2.0f) * v.s;
+  return HALO_H / 2.0f + v.y + (y - HALO_VCY) * v.s;
 }
 // Элемент, поставленный как на экране в покое, — через вид экрана, и halo_item_commit. Вид меняет поля самого
 // элемента: x, y, scale, alpha (и on_black, on) ставь заново в КАЖДОМ кадре, даже если они постоянные (scale = 1),

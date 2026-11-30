@@ -49,7 +49,7 @@ static void stars_layer_build(const FaceScreen &S, int i) {
     st->x[k] = CX + r * cosf(a), st->y[k] = CX + r * sinf(a), st->bright[k] = 0.3f + 0.7f * b * b;
 #else
     const float px = st_rand(st->seed), py = st_rand(st->seed), b = st_rand(st->seed);  // (over the whole rectangle)
-    st->x[k] = 3 + px * (W - 6), st->y[k] = 3 + py * (HALO_H - 6), st->bright[k] = 0.3f + 0.7f * b * b;
+    st->x[k] = 3 + px * (W - 6), st->y[k] = 3 + py * ((2 * CY) - 6), st->bright[k] = 0.3f + 0.7f * b * b;
 #endif
     st->phase[k] = st_rand(st->seed) * 2 * HALO_PI, st->speed[k] = 0.8f + 2.2f * st_rand(st->seed);
     st->no[k] = (uint8_t)k;
@@ -111,7 +111,7 @@ static void stars_layout(const FaceScreen &S, int i, float a, const HaloView &v)
       st->mx = CX + r * cosf(an), st->my = CX + r * sinf(an) - 60, st->mvx = 650 * cosf(dir), st->mvy = -650 * sinf(dir);
 #else
       const float dir = (200 + 60 * st_rand(st->seed)) * HALO_PI / 180;  // (from the upper right, across the screen)
-      st->mx = W * (0.35f + 0.6f * st_rand(st->seed)), st->my = HALO_H * 0.5f * st_rand(st->seed), st->mvx = 650 * cosf(dir), st->mvy = -650 * sinf(dir);
+      st->mx = W * (0.35f + 0.6f * st_rand(st->seed)), st->my = (2 * CY) * 0.5f * st_rand(st->seed), st->mvx = 650 * cosf(dir), st->mvy = -650 * sinf(dir);
 #endif
       st->mage = 0, st->next = now + 60 / L.p3 * (0.5f + st_rand(st->seed));
     }
@@ -134,7 +134,7 @@ static void stars_layout(const FaceScreen &S, int i, float a, const HaloView &v)
     const float dx = it.x - CX, dy = it.y - CX;
     const bool in = dx * dx + dy * dy < edge2;
 #else
-    const bool in = it.x >= 2 && it.x < W - 2 && it.y >= 2 && it.y < HALO_H - 2;
+    const bool in = it.x >= 2 && it.x < W - 2 && it.y >= 2 && it.y < (2 * CY) - 2;
 #endif
     seen |= in;
     it.alpha = ma > 0 && in ? halo_clamp01(ma * (1 - f) * (1 - f) * 1.4f * L.k) * a : 0;
@@ -146,7 +146,7 @@ static void stars_layout(const FaceScreen &S, int i, float a, const HaloView &v)
   R.box[0] = R.box[1] = 0, R.box[2] = R.box[3] = 2 * CX;
   R.ax = CX, R.ay = CX;
 #else
-  R.box[0] = R.box[1] = 0, R.box[2] = W, R.box[3] = HALO_H;
+  R.box[0] = R.box[1] = 0, R.box[2] = W, R.box[3] = (2 * CY);
   R.ax = CX, R.ay = CY;
 #endif
 }

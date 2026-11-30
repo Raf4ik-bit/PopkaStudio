@@ -420,7 +420,7 @@ static void ww_layer_build(const FaceScreen &S, int i) {
         if (halo_text_arc(c.word[j], *L.font, WW_WORDS[j], c.mid, 211, ww_baro(WW_AT[j]), false, 2, &tx, &ty))
 #endif
 #endif
-          c.wx[j] = tx - HALO_W / 2.0f, c.wy[j] = ty - HALO_W / 2.0f;  // (its circle's middle: (W/2, W/2) — on a rectangle too)
+          c.wx[j] = tx - W / 2.0f, c.wy[j] = ty - W / 2.0f;  // (its circle's middle: (W/2, W/2) — on a rectangle too)
       }
       c.nk = halo_spring(0.7f, 0.45f);  // the needle swings a little past and settles
       break;
@@ -1568,7 +1568,7 @@ static void ww_layout(const FaceScreen &S, int i, float a, const HaloView &v) {
 #ifdef HALO_P4_TALL  // (tall: 12.4B — the words beside the picture, 12.4A — under it, the picture 1.9 times its size; the
                      // advice smaller when it is longer than the room to the edge: TAKE AN UMBRELLA beside the picture)
       const float sw = L.font ? halo_text_width(*L.font, WW_SAY[g], L.spacing) : 0, sx = look ? ix + 102 * k : ix;
-      const float ss = sw > 0 ? fminf(1, (look ? HALO_W - 24 - sx : HALO_W - 48) / sw) : 1;
+      const float ss = sw > 0 ? fminf(1, (look ? W - 24 - sx : W - 48) / sw) : 1;
       if (look) {
         ww_text(c, n++, L.font, c.mid, WW_SAY[g], sx, iy - 17 * k, 0, WW_SAY_C[g], a, L.spacing, v, c.ob, ss);
         ww_text(c, n++, L.font2, c.mid2, c.txt[1], sx, iy + 23.2f * k, 0, L.color, a, 0, v, c.ob);

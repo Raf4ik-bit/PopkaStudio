@@ -40,17 +40,9 @@
 #define FACE_PILL 0x2D2F2F
 #define FACE_SCALE 1.2f  // the face is 1.2x the mockup (keep in sync with halo.conf and FACE_SCALE in gen_icons.py)
 // Mockup coordinates -> screen, scaled around the screen center; sizes and offsets — just times FACE_SCALE
-#if defined(HALO_ROUND) && HALO_W != 466
-// A round screen of another size (the 1.46″, 412 px): the mockup is the 466-px watch's, so its places are taken from
-// its middle (233) and scaled by the screen's size — the same picture, a little smaller
-static inline float fsc(float v) {
-  return CX + (v - 233.0f) * FACE_SCALE * (HALO_W / 466.0f);
-}
-#else
 static inline float fsc(float v) {
   return CX + (v - CX) * FACE_SCALE;
 }
-#endif
 #define FACE_LIFT -3.5f
 // Mockup measurements, board px
 #define FACE_DATE_Y (fsc(116.0f) - FACE_LIFT)   // middle of the date's capitals

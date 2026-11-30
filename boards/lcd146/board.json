@@ -40,65 +40,6 @@
     "shift",
     "charge"
   ],
-  "looks": {
-    "date": {
-      "size": 36
-    },
-    "clock": {
-      "size": 130
-    },
-    "weather": {
-      "scale": 0.88
-    },
-    "arc": {
-      "size": 22,
-      "radius": 193
-    },
-    "city": {
-      "size": 30
-    },
-    "wxtemp": {
-      "size": 80
-    },
-    "wxhilo": {
-      "size": 33
-    },
-    "hourly": {
-      "scale": 0.88
-    },
-    "wxicon": {
-      "scale": 0.88
-    }
-  },
-  "moves": {
-    "wxdigits": {
-      "dy": -108,
-      "size": 44
-    },
-    "wxcurve": {
-      "dy": -66,
-      "size": 80
-    },
-    "wxbaro": {
-      "dy": 88,
-      "size": 54
-    },
-    "wxwear": {
-      "dy": -86,
-      "size": 74
-    },
-    "wxbuddy": {
-      "dy": -98,
-      "size": 72
-    },
-    "wxpixel": {
-      "hidden": true
-    },
-    "wxweek": {
-      "dy": -72,
-      "size": 80
-    }
-  },
   "fqbn": "esp32:esp32:esp32s3:FlashSize=16M,PSRAM=opi,FlashMode=qio,PartitionScheme=app3M_fat9M_16MB,USBMode=hwcdc,CDCOnBoot=cdc,UploadSpeed=921600",
   "partitions": "partitions.csv",
   "app_max": 6291456,

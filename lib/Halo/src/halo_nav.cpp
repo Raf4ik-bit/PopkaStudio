@@ -150,6 +150,11 @@ static void view_under(HaloView &v, const HaloView &o) {
   v.x = o.x + v.x * o.s, v.y = o.y + v.y * o.s, v.s *= o.s, v.a *= o.a;
 }
 
+static inline HaloView dk(HaloView v) {  // a view as the screens get it: design pixels (Halo.h, HALO_DESIGN_W)
+  v.s *= HALO_DK;
+  return v;
+}
+
 void halo_view_commit(HaloItem &it, const HaloView &v) {
   it.x = halo_view_x(v, it.x), it.y = halo_view_y(v, it.y);
   it.scale *= v.s, it.alpha *= v.a;
@@ -294,7 +299,7 @@ void halo_nav_face_open(const HaloScreen &s, uint8_t fx, float x, float y, float
   if (over_on && !over_drag && over_q.target < 0.5f && over_q.x < 0.5f) over_forget();
   if (!halo_nav_on_face()) return;
   over = s, over_on = true, over_fx = fx < HALO_FX_COUNT ? fx : 0, over_closing = false, over_drag = false, over_ax = false;
-  over_x = x, over_y = y, over_s = fmaxf(w, h) / HALO_W;
+  over_x = CX + (x - HALO_VCX) * HALO_DK, over_y = CY + (y - HALO_VCY) * HALO_DK, over_s = fmaxf(w, h) * HALO_DK / HALO_W;
   halo_spring_set(over_q, 0), halo_spring_set(over_pull, 0);
   over_q.target = 1;
   if (over.enter) over.enter();
@@ -800,15 +805,15 @@ void halo_nav_update(float dt) {
 #else
   if (clip) COVER_PUT(cover, v_top);  // круги — по итоговым видам
 #endif
-  if (has_face && face.layout) face.layout(v_face);
+  if (has_face && face.layout) face.layout(dk(v_face));
   // v_home — нижнему из двух верхних (на главном — самому главному), v_top — верхнему
   if (depth == 0) {
-    if (scr[0].layout) scr[0].layout(v_home);
+    if (scr[0].layout) scr[0].layout(dk(v_home));
   } else {
-    if (scr[depth - 1].layout) scr[depth - 1].layout(v_home);
-    if (scr[depth].layout) scr[depth].layout(v_top);
+    if (scr[depth - 1].layout) scr[depth - 1].layout(dk(v_home));
+    if (scr[depth].layout) scr[depth].layout(dk(v_top));
   }
-  if (over_on && over.layout) over.layout(v_over);
+  if (over_on && over.layout) over.layout(dk(v_over));
   if (!over_on) over_cover.alpha = 0;
   halo_item_commit(over_cover);
   halo_item_commit(cover);

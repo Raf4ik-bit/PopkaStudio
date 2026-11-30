@@ -29,13 +29,13 @@
 #ifdef HALO_WATCH
 // The rectangular watch (410 × 502): the panel is the screen's own shape — a black rounded rectangle sliding down; the
 // slider the whole width at the top, the six buttons 3 × 2 under it, the chip at the bottom
-#define SH_TRAVEL ((float)HALO_H)
+#define SH_TRAVEL ((float)(2 * CY))
 #define SH_PANEL_R 64.0f  // the panel's lower corners (the glass's)
 #define SH_BW 122.0f
 #define SH_BH 108.0f
 #define SH_SL_X 14.0f     // the slider
 #define SH_SL_Y 58.0f
-#define SH_SL_W (HALO_W - 28.0f)
+#define SH_SL_W (W - 28.0f)
 #define SH_SL_H 90.0f
 #define SH_GRID_X 14.0f   // the buttons: the first one's corner, the steps
 #define SH_GRID_Y 168.0f
@@ -293,8 +293,8 @@ static void shade_layout(int s, const FaceScreen &S, int i, const HaloView &v) {
     const uint32_t acc = L.color, on = sh_on_accent(acc), box = sh_mix(0x0D0D0D, acc, 0.21f), ink = sh_mix(0xFFFFFF, acc, 0.08f);
     sh_ty = -(1 - p) * SH_TRAVEL;
 #ifdef HALO_WATCH
-    sh_rrect(-1, -SH_PANEL_R, W + 2, HALO_H + SH_PANEL_R + 1, SH_PANEL_R, 0x000000);  // the panel: its lower corners round
-    if (v.a >= 0.999f && fabsf(v.x) < 0.01f) sh_cover_y = fmaxf(0, halo_view_y(v, HALO_H + sh_ty) - SH_PANEL_R);
+    sh_rrect(-1, -SH_PANEL_R, W + 2, (2 * CY) + SH_PANEL_R + 1, SH_PANEL_R, 0x000000);  // the panel: its lower corners round
+    if (v.a >= 0.999f && fabsf(v.x) < 0.01f) sh_cover_y = fmaxf(0, halo_view_y(v, (2 * CY) + sh_ty) - SH_PANEL_R);
 #else
     sh_circle(CX, CY, CX + 1, 0x000000);  // the disc: its lower edge is an arc while it comes
     // Where it covers the round screen whole: a row is under it while its chord of the disc holds the screen's chord —
@@ -304,7 +304,7 @@ static void shade_layout(int s, const FaceScreen &S, int i, const HaloView &v) {
     if (v.a >= 0.999f && fabsf(v.x) < 0.01f) {
       const float dy = halo_view_y(v, CY + sh_ty), rd = (CX + 1) * v.s, a = CY - dy;
       if (a > 0.5f) sh_cover_y = (CY + dy) / 2 + (rd * rd - CX * CX) / (2 * a);
-      else if (a > -0.5f && rd >= CX + 0.5f) sh_cover_y = HALO_H;
+      else if (a > -0.5f && rd >= CX + 0.5f) sh_cover_y = (2 * CY);
     }
 #endif
     // HaloWatch's volume screen over the panel: the panel's own parts fade through as it grows (volume.h)
@@ -326,7 +326,7 @@ static void shade_layout(int s, const FaceScreen &S, int i, const HaloView &v) {
   for (int k = sh_n; k < sh_n_was; k++) sh_it[k].alpha = 0, halo_item_commit(sh_it[k]);
   sh_n_was = sh_n;
   FaceRun &R = S.run[i];
-  R.box[0] = 0, R.box[1] = 0, R.box[2] = p > 0 ? HALO_W : -1, R.box[3] = p > 0 ? HALO_H : -1;
+  R.box[0] = 0, R.box[1] = 0, R.box[2] = p > 0 ? W : -1, R.box[3] = p > 0 ? (2 * CY) : -1;
   R.ax = CX, R.ay = CY;
 }
 

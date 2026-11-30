@@ -33,9 +33,15 @@ static inline bool halo_clock_valid() {  // no Wi-Fi: the time comes from the co
 #endif
 #include "src/halo_assets.h"
 
+#ifdef HALO_DESIGN_W  // (a round board of another size: the screens are laid out in the 466-px watch's pixels — Halo.h)
+#define W HALO_DESIGN_W
+#define CX (HALO_DESIGN_W / 2.0f)
+#define CY (HALO_DESIGN_W / 2.0f)
+#else
 #define W HALO_W
 #define CX (HALO_W / 2.0f)
 #define CY (HALO_H / 2.0f)
+#endif
 
 #include "weather.h"  // the weather: the editor's cities (wxdata.h) and their weather
 #include "face.h"     // the watch face made of layers

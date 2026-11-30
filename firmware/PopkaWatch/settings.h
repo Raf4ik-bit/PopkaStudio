@@ -478,7 +478,7 @@ static void battery_tick() {
 // filled as far as the charge (green; 20 % and lower on battery — red), the percent inside it; under it how long it
 // lasts and what it cost; for how long at the bottom (spaced capitals). The percent counts up as the screen opens
 #define BW_X 26.0f
-#define BW_BODY_W (HALO_W - 2 * BW_X - 18)
+#define BW_BODY_W (W - 2 * BW_X - 18)
 #define BW_BODY_Y 140.0f
 #define BW_BODY_H 150.0f
 #define BW_LINE 6.0f       // the outline's thickness
@@ -989,7 +989,7 @@ static void settings_layout(FaceRun &R, uint8_t kind, const HaloView &v) {
   R.box[0] = R.box[1] = 7, R.box[2] = R.box[3] = W - 7;  // (the editor: the whole screen)
   R.ax = R.ay = CX;
 #else
-  R.box[0] = R.box[1] = 7, R.box[2] = W - 7, R.box[3] = HALO_H - 7, R.ax = CX, R.ay = CY;
+  R.box[0] = R.box[1] = 7, R.box[2] = W - 7, R.box[3] = (2 * CY) - 7, R.ax = CX, R.ay = CY;
 #endif
 }
 static void settings_draw(uint8_t kind) {

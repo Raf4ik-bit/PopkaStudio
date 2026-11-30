@@ -119,7 +119,7 @@ static void wg_curve_bake(const FaceLayer &L, FaceRun &R, const char *s) {
     float tx, ty;
     const float an = (L.p3 < 0 ? -90 : 90) * (HALO_PI / 180);
     if (halo_text_arc(R.arc, *L.font, s, R.mid, WR_SIDE_RAD, an, false, L.spacing, &tx, &ty)) {
-      const float C = HALO_W / 2.0f;                                // (the arc's middle)
+      const float C = W / 2.0f;                                // (the arc's middle)
       R.tx = tx - (L.p3 < 0 ? C - WR_SIDE_RAD : C + WR_SIDE_RAD), R.ty = ty - C;  // (from the letters' axis and its middle)
     } else {
       free((void *)R.arc.bits), free((void *)R.arc.ext), R.arc = {};
@@ -251,7 +251,7 @@ static void wg_layout(const FaceScreen &S, int i, float a, const HaloView &v0) {
       const float an = L.p3, abs_a = fabsf(an);
       const int align = abs_a < 15 || abs_a > 165 ? 1 : an < 0 ? 0 : 2;
       const float x = align == 1 ? CX : align == 0 ? RH_MARGIN : W - RH_MARGIN;
-      const float y = abs_a > 120 ? HALO_H - RH_LINE_Y : RH_LINE_Y;
+      const float y = abs_a > 120 ? (2 * CY) - RH_LINE_Y : RH_LINE_Y;
       HaloItem &c = R.pill;
       c.kind = HI_TEXT, c.font = L.font, c.text = R.txt, c.align = align, c.color = L.color, c.on = &halo_black, c.on_black = true;
       c.x = x, c.y = y + (L.font->line / 2.0f - R.mid), c.scale = 1, c.alpha = a, c.spacing = L.spacing;

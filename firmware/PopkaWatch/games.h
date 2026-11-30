@@ -185,8 +185,8 @@ static uint32_t gm_full[FL_SNKISO - FL_SNKDOTS + 1];     // (the screen itself s
 #define GM_SPACE_S 0.75f
 #define GM_SPACE_MINI 0.33f
 #define GM_ISO_CY 250.0f    // Voxel Snake: the board's middle on the watch
-#define GM_ISO_S (HALO_W >= HALO_H ? 0.78f : 0.68f)
-#define GM_ISO_Y (HALO_H * 0.52f)
+#define GM_ISO_S (W >= (2 * CY) ? 0.78f : 0.68f)
+#define GM_ISO_Y ((2 * CY) * 0.52f)
 #define GM_ISO_MINI 0.36f
 #ifdef HALO_WATCH  // (a rectangular watch: in a pill's round window, 90 px)
 #undef GM_SPACE_MINI
@@ -285,7 +285,7 @@ static void games_tick(float dt) {  // every frame: the game on screen moves
 // there would paint black over the screen under it (the face after a swipe up), and it would stay until redrawn
 static void gm_view_damage(const HaloView &a, const HaloView &b) {
   for (const HaloView *v : {&a, &b})
-    if (v->a > 0.004f) halo_damage_f(halo_view_x(*v, 0) - 2, halo_view_y(*v, 0) - 2, halo_view_x(*v, HALO_W) + 2, halo_view_y(*v, HALO_H) + 2);
+    if (v->a > 0.004f) halo_damage_f(halo_view_x(*v, 0) - 2, halo_view_y(*v, 0) - 2, halo_view_x(*v, W) + 2, halo_view_y(*v, (2 * CY)) + 2);
 }
 #ifdef HALO_ROUND
 static void games_layout(uint8_t kind, const HaloView &v) {
@@ -323,8 +323,8 @@ static void games_draw(uint8_t kind) {
 // scale and shift are all that changes, so the look is the watch's), Dot Snake has a grid of its own (game_dots_rect.h).
 static HaloView gm_base(uint8_t kind) {
   HaloView b;
-  if (kind == FL_SNKSPACE) b.s = GM_SPACE_S, b.y = HALO_H / 2.0f - HALO_H / 2.0f - (GM_SPACE_CY - HALO_H / 2.0f) * GM_SPACE_S;
-  if (kind == FL_SNKISO) b.s = GM_ISO_S, b.y = GM_ISO_Y - HALO_H / 2.0f - (GM_ISO_CY - HALO_H / 2.0f) * GM_ISO_S;
+  if (kind == FL_SNKSPACE) b.s = GM_SPACE_S, b.y = (2 * CY) / 2.0f - (2 * CY) / 2.0f - (GM_SPACE_CY - (2 * CY) / 2.0f) * GM_SPACE_S;
+  if (kind == FL_SNKISO) b.s = GM_ISO_S, b.y = GM_ISO_Y - (2 * CY) / 2.0f - (GM_ISO_CY - (2 * CY) / 2.0f) * GM_ISO_S;
   return b;
 }
 static HaloView gm_compose(const HaloView &v, const HaloView &b) {  // b first, then v
@@ -394,8 +394,8 @@ static void games_mini_layout(uint8_t kind, const HaloView &page, float x, float
   const float cy = kind == FL_SNKSPACE ? GM_SPACE_CY : GM_ISO_CY, S = kind == FL_SNKSPACE ? GM_SPACE_MINI : GM_ISO_MINI;
   HaloView m = v;
   m.s = v.s * S;
-  m.x = halo_view_x(page, x + w / 2) - HALO_W / 2.0f;
-  m.y = halo_view_y(page, y + h / 2) - HALO_H / 2.0f - (cy - HALO_H / 2.0f) * m.s;
+  m.x = halo_view_x(page, x + w / 2) - W / 2.0f;
+  m.y = halo_view_y(page, y + h / 2) - (2 * CY) / 2.0f - (cy - (2 * CY) / 2.0f) * m.s;
   gm_views[k][1] = m;
   gm_select(k, 1, m, -1);
   halo_damage_f(gm_mini_at[k].x0, gm_mini_at[k].y0, gm_mini_at[k].x1, gm_mini_at[k].y1);

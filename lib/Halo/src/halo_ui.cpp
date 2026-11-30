@@ -241,6 +241,11 @@ void halo_finger_update() {
     f.edge = y < 46 ? HALO_EDGE_TOP : y > HALO_H - 46 ? HALO_EDGE_BOTTOM : x < 36 ? HALO_EDGE_LEFT
              : x > HALO_W - 36 ? HALO_EDGE_RIGHT : HALO_EDGE_NONE;
   }
+#ifdef HALO_DESIGN_W  // (the edge — by the screen's own pixels, above; the rest — design pixels: Halo.h)
+  x = HALO_VCX + (x - HALO_W / 2.0f) / HALO_DK, y = HALO_VCY + (y - HALO_H / 2.0f) / HALO_DK;
+  vx /= HALO_DK, vy /= HALO_DK;
+  if (f.pressed) f.x0 = x, f.y0 = y;
+#endif
   if (down) {
     f.x = x, f.y = y, f.vx = vx, f.vy = vy;
     if (!f.dragging && (fabsf(x - f.x0) > 10 || fabsf(y - f.y0) > 10)) {
