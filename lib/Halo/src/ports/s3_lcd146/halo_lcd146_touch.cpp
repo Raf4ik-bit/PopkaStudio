@@ -80,6 +80,8 @@ static DRAM_ATTR volatile uint32_t irq_us;
 static volatile uint8_t turn_req = 0xFF;
 // How the chip's axes lie on the screen: bit 0 — swap x and y, bit 1 — mirror x, bit 2 — mirror y (after the swap)
 static uint8_t turn = 0;
+static volatile bool tdbg;  // `touch dbg`: every exchange's status into the log (bring-up)
+static uint32_t last_finger_ms;
 
 #define HIST 8
 static HaloTouchSample hist[HIST];
@@ -144,6 +146,7 @@ static bool tp_poll(int *rx, int *ry, bool *lifted) {
   const bool pt = st[0] & 0x01, gesture = st[0] & 0x02, aux = st[0] & 0x08;
   const bool cpu_run = st[1] & 0x08, in_cpu = st[1] & 0x20, in_bios = st[1] & 0x40;
   const int len = st[3] << 8 | st[2];
+  if (tdbg) LOG("touch dbg: status %02X %02X len %d, INT %d\n", st[0], st[1], len, gpio_get_level((gpio_num_t)HALO_PIN_TP_INT));
   if (in_bios) {
     tp_cmd(0x0002, 0x0001), tp_cmd(0x0004, 0x0001);  // clear INT, start the CPU
     return false;
@@ -159,6 +162,7 @@ static bool tp_poll(int *rx, int *ry, bool *lifted) {
   }
   if (!pt && !gesture) {
     if (cpu_run && aux) tp_cmd(0x0002, 0x0001);
+    *lifted = true;  // the chip says: no points
     return false;
   }
   if (len < 5 || len > TP_MAX_LEN) return tp_cmd(0x0002, 0x0001), false;
@@ -171,10 +175,14 @@ static bool tp_poll(int *rx, int *ry, bool *lifted) {
     *ry = (d[7] & 0x0F) << 8 | d[6];
     finger = weight != 0;
     *lifted = weight == 0;
+    if (tdbg) LOG("touch dbg: report len %d id %d x %d y %d weight %d\n", len, d[4], *rx, *ry, weight);
+  } else {
+    *lifted = true;  // a gesture or no point in the report
   }
   for (int i = 0; i < 4; i++) {  // the report's status: done — clear INT; more — read the rest
     uint8_t hs[8] = {};
     if (!tp_read(0xFC02, hs, 8)) break;
+    if (tdbg) LOG("touch dbg: report status %02X, more %d\n", hs[5], hs[3] << 8 | hs[2]);
     if (hs[5] == 0x82) {
       tp_cmd(0x0002, 0x0001);
       break;
@@ -200,9 +208,10 @@ static void touch_task(void *) {
     int rx = 0, ry = 0;
     bool lifted = false;
     if (!tp_poll(&rx, &ry, &lifted)) {
-      if (lifted && hist_n) release("lift");
+      if (hist_n && (lifted || millis() - last_finger_ms > 120)) release(lifted ? "lift" : "no report");
       continue;
     }
+    last_finger_ms = millis();
     int x = rx, y = ry, w = HALO_W, h = HALO_H;
     if (turn & 1) x = ry, y = rx;
     if (turn & 2) x = w - 1 - x;
@@ -241,6 +250,7 @@ bool ht_begin() {
   halo_command("touch", [](const char *a) {  // touch turn N — how the chip's axes lie on the screen (bits: swap, mirror x, mirror y)
     int v = 0;
     if (sscanf(a, "turn %d", &v) == 1) turn_req = v & 7;
+    else if (strstr(a, "dbg")) tdbg = !tdbg, LOG("touch dbg %s\n", tdbg ? "on" : "off");
     else LOG("touch turn N (now %d): 1 — swap x and y, 2 — mirror x, 4 — mirror y\n", turn);
   });
 
