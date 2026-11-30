@@ -870,7 +870,7 @@ bool halo_text_arc(HaloMask &m, const HaloFont &f, const char *s, float mid, flo
   };
   G gs[48];
   int n = 0;
-  const float width = halo_text_width(f, s, spacing), C = HALO_W / 2.0f;
+  const float width = halo_text_width(f, s, spacing), C = HALO_VCX;  // (design pixels: the caller puts it through its view)
   float x0 = 1e9f, y0 = 1e9f, x1 = -1e9f, y1 = -1e9f;
   int pen = 0;
   for (const char *p = s; *p && n < 48;) {

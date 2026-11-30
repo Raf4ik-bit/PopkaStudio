@@ -582,6 +582,8 @@ struct HaloView {
 #define HALO_VCY (HALO_H / 2.0f)
 #define HALO_DK 1.0f
 #endif
+#define HALO_DW (2 * HALO_VCX)  // the screen in design pixels
+#define HALO_DH (2 * HALO_VCY)
 static inline float halo_view_x(const HaloView &v, float x) {
   return HALO_W / 2.0f + v.x + (x - HALO_VCX) * v.s;
 }

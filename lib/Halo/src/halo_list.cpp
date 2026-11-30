@@ -70,7 +70,7 @@ void halo_list_init(HaloList &l, const float *heights, int n, float top, float b
 
 // Элемент у верхнего или нижнего края круга уменьшается и бледнеет. top, bottom — где он был бы без уменьшения
 static HaloListFx fx_at(const HaloList &l, int i, float top, float bottom) {
-  const float tf = top / HALO_H, bf = bottom / HALO_H, rel = bf - tf;
+  const float tf = top / HALO_DH, bf = bottom / HALO_DH, rel = bf - tf;
   // Где начинается зона перехода: для крупных элементов — дальше от края (ResponsiveTransformationSpec, large)
   float line = 0.40f + 0.20f * halo_clamp01((rel - 0.15f) * (1 / 0.30f));
   line = fminf(line, (1 + rel) / 2);
@@ -83,7 +83,7 @@ static HaloListFx fx_at(const HaloList &l, int i, float top, float bottom) {
   f.a_c = f.a_bg * f.a_bg;  // содержимое лежит в слое фона: 0,5 × 0,5 у края
   if (!i && l.header) {     // заголовок не уменьшается и бледнеет только у нижнего края (так на Pixel Watch)
     f.s = 1;
-    if (top + bottom < HALO_H) f.a_bg = f.a_c = 1;
+    if (top + bottom < HALO_DH) f.a_bg = f.a_c = 1;
   }
   return f;
 }
@@ -92,7 +92,7 @@ static void layout(HaloList &l, float base) {
   int a = 0;
   float best = 1e9f;
   for (int i = 0; i < l.n; i++) {
-    const float d = fabsf(base + l.cum[i] + l.h[i] / 2 - HALO_H / 2.0f);
+    const float d = fabsf(base + l.cum[i] + l.h[i] / 2 - HALO_DH / 2.0f);
     if (d < best) best = d, a = i;
   }
   auto gap = [&](int i) { return l.h[i] > 0.5f ? l.gap : 0.0f; };  // схлопнутый элемент — без промежутка

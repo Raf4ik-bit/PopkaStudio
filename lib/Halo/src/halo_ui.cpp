@@ -616,10 +616,10 @@ void halo_pager_update(HaloPager &p, float dt, bool enabled) {
   if (enabled && f.down && f.dragging && f.horiz && f.edge != HALO_EDGE_TOP && f.edge != HALO_EDGE_BOTTOM &&
       halo_finger_claim(&p)) {
     p.drag = true;
-    float o = p.page - (f.x - f.x0) / HALO_W;
+    float o = p.page - (f.x - f.x0) / HALO_DW;
     if (o < 0) o = -0.25f * (1 - 1 / (1 - o * 2));  // резинка: чем дальше, тем туже
     if (o > p.count - 1) o = p.count - 1 + 0.25f * (1 - 1 / (1 + (o - p.count + 1) * 2));
-    p.off.x = o, p.off.target = o, p.off.v = -f.vx / HALO_W;
+    p.off.x = o, p.off.target = o, p.off.v = -f.vx / HALO_DW;
   } else if (p.drag) {  // отпустили: дальше по скорости или если ушли больше чем на треть
     p.drag = false;
     const float moved = p.off.x - p.page, v = p.off.v;
@@ -630,11 +630,12 @@ void halo_pager_update(HaloPager &p, float dt, bool enabled) {
   }
   if (!p.drag) halo_spring_run(p.off, K_PAGER, dt);
   // Точки: текущая — белая и чуть больше, остальные — серые; между страницами — плавно
-  const float gap = 14, x0 = HALO_W / 2 - (p.count - 1) * gap / 2;
+  const float gap = 14 * HALO_DK;
   for (int i = 0; i < p.count; i++) {
     HaloItem &d = p.dots[i];
     const float near = halo_clamp01(1 - fabsf(p.off.x - i));
-    d.x = x0 + i * gap, d.y = 448, d.r = 3.5f + 1.0f * near;
+    d.x = HALO_W / 2.0f + (i - (p.count - 1) / 2.0f) * gap, d.y = HALO_H / 2.0f + (448 - HALO_VCY) * HALO_DK;
+    d.r = (3.5f + 1.0f * near) * HALO_DK;  // (design pixels to the screen's: Halo.h)
     const int k = (int)(90 + 165 * near);
     d.color = (k << 16) | (k << 8) | k;
     halo_item_commit(d);
