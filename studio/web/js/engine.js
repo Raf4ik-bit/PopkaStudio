@@ -61,7 +61,7 @@ const P2 = { curve: (l) => CURVE_I.indexOf(l.what), stepring: (l) => l.radius, i
   rbtn: (l) => (l.what === 'volume' ? 1 : 0), rrays: (l) => Math.max(0, ['both', 'left', 'right'].indexOf(l.sides)),  // (radio.h)
   wxdigits: (l) => (l.lines === false ? 1 : 0), wxpixel: (l) => (l.clock === false ? 0 : 1),  // (wxwidgets.h)
   agent: (l) => (l.look === 'orb' ? 1 : 0),  // (agent.h: its look)
-  gauge: (l) => Math.max(0, GAUGES.findIndex(([k]) => k === l.what)) + 16 * Math.max(0, GAUGE_LOOKS.findIndex(([k]) => k === l.look)) };  // (gauge.h)
+  gauge: (l) => Math.max(0, GAUGES.findIndex(([k]) => k === l.what)) + 32 * Math.max(0, GAUGE_LOOKS.findIndex(([k]) => k === l.look)) };  // (gauge.h)
 const P3 = { gauge: (l) => l.warn ?? 0, curve: (l) => l.angle, weekarc: (l) => l.angle ?? 0, forecast: (l) => l.angle ?? 0,
   agent: (l) => (l.mood === 'all' ? 12 : Math.max(0, (AGENT_MOODS[l.look] || []).findIndex(([m]) => m === l.mood))) };  // (agent.h: its mood, 12 — all in turn)
 for (const k of Object.keys(WXLOOKS)) P3[k] = (l) => Math.max(0, WXLOOKS[k].findIndex(([v]) => v === l.look));  // (wxwidgets.h: the layout)

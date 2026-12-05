@@ -3,6 +3,7 @@
 // speaker starts it at the music's rate (22 050 Hz) in a task of its own (a few ms of I2C — not in a frame); the
 // microphones share that bus and record at its rate. Included from settings.h before music.h and recorder.h.
 
+#define SND_H 1  // (gauge.h: its warning beeps)
 static int (*snd_voice)(int16_t *, int);  // the recorder's playback (0 — nothing to play)
 static int (*snd_music)(int16_t *, int);  // the music
 static int (*snd_video)(int16_t *, int);  // the Video app's sound (video_hw.h): it goes first

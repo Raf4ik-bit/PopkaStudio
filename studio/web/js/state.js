@@ -124,7 +124,11 @@ export const KINDS = {
 // top and the warning it starts with; its looks
 export const GAUGES = [['rpm', 'RPM', 8000, 6500], ['speed', 'Speed', 260, 0], ['coolant', 'Coolant °C', 130, 110],
   ['oil', 'Oil °C', 150, 130], ['intake', 'Intake °C', 80, 60], ['volts', 'Battery V', 16, 0], ['throttle', 'Throttle %', 100, 0],
-  ['boost', 'Boost bar', 2, 1.6], ['fuel', 'Fuel %', 100, 0]];
+  ['boost', 'Boost bar', 2, 1.6], ['fuel', 'Fuel % (warns below)', 100, 15],
+  ['load', 'Engine load %', 100, 0], ['timing', 'Timing °', 50, 0], ['maf', 'Air flow g/s', 250, 0],
+  ['lambda', 'Lambda (AFR ÷ 14.7)', 1.4, 0], ['ambient', 'Outside °C', 50, 0], ['egt', 'Exhaust °C', 1000, 850],
+  ['rail', 'Fuel rail bar', 2000, 0], ['fuelrate', 'Fuel use L/h', 30, 0], ['economy', 'Fuel use L/100 km', 20, 0],
+  ['trip', 'Trip km', 500, 0], ['service', 'Km to oil change', 15000, 1000], ['sprint', '0–100 km/h s', 15, 0]];
 export const NEEDLES = [['line', 'Line'], ['thin', 'Thin'], ['wide', 'Wide'], ['taper', 'Taper']];  // (studio.py NEEDLES)
 export const GAUGE_LOOKS = [['dial', 'Dial'], ['arc', 'Arc'], ['bar', 'Bar'], ['number', 'Text'], ['sport', 'Sport']];
 // The agent's looks and moods (studio.py AGENT_MOODS, agent.h AG_NAMES — the same order); 'all' — all of them in turn
@@ -221,6 +225,17 @@ FACE_PRESETS.pCarCoolant = { name: 'Coolant', icon: 'gauge', parts: [['gauge', {
 FACE_PRESETS.pCarVolts = { name: 'Battery volts', icon: 'gauge', parts: [['gauge', { name: 'Battery volts', what: 'volts', look: 'number', max: 16, warn: 0, size: 56, color: '#FFF176' }]] };
 FACE_PRESETS.pCarBoost = { name: 'Boost', icon: 'gauge', parts: [['gauge', { name: 'Boost', what: 'boost', look: 'sport', max: 2, warn: 1.6, size: 56, size2: 22, color: '#9C4DFF', color2: '#2A2A2A' }]] };
 FACE_PRESETS.pCarSport = { name: 'Sport RPM', icon: 'gauge', parts: [['gauge', { name: 'Sport RPM', what: 'rpm', look: 'sport', max: 8000, warn: 6500, size: 56, size2: 22, color: '#FF2A2A', color2: '#2A2A2A' }]] };
+// Themes: a Sport gauge each in its own colours (the Car shelf; every colour and the needle stay editable)
+const sportTheme = (name, o) => ({ name, icon: 'gauge', parts: [['gauge', { name, what: 'rpm', look: 'sport', max: 8000, warn: 6500, size: 56, size2: 22, ...o }]] });
+FACE_PRESETS.pThemeWhite = sportTheme('Clean white', { color: '#1E88E5', color2: '#D0D0D0', color3: '#E53935', face: '#F4F4F4', bezel: '#9E9E9E', ticks: '#202020', numbers: '#202020', needle: '#E53935', needle_style: 'taper', glow: false });
+FACE_PRESETS.pThemeCarbon = sportTheme('Carbon red', { color: '#FF1744', color2: '#262626', color3: '#FFEA00', face: '#121212', bezel: '#5A5A5A', ticks: '#E0E0E0', numbers: '#FFFFFF', needle_style: 'line', glow: true });
+FACE_PRESETS.pThemeNeon = sportTheme('Neon', { color: '#00E5FF', color2: '#0D2A33', color3: '#FF4081', face: '#05080C', bezel: '#00838F', ticks: '#00E5FF', numbers: '#B2FFFF', needle: '#FF4081', needle_style: 'thin', glow: true });
+FACE_PRESETS.pThemeAmber = sportTheme('Classic amber', { color: '#FFB300', color2: '#2B2100', color3: '#FF3D00', face: '#0A0A0A', bezel: '#8D6E63', ticks: '#FFCC80', numbers: '#FFE0B2', needle: '#FF6F00', needle_style: 'wide', glow: false });
+FACE_PRESETS.pThemeGreen = sportTheme('Racing green', { color: '#00E676', color2: '#0F2A1C', color3: '#FFEB3B', face: '#06140D', bezel: '#C0C0C0', ticks: '#E8F5E9', numbers: '#FFFFFF', needle_style: 'taper', glow: true });
+FACE_PRESETS.pCarService = { name: 'Oil change', icon: 'gauge', parts: [['gauge', { name: 'Oil change', what: 'service', look: 'bar', max: 15000, warn: 1000, size: 56, color: '#FFB74D' }]] };
+FACE_PRESETS.pCarTrip = { name: 'Trip', icon: 'gauge', parts: [['gauge', { name: 'Trip', what: 'trip', look: 'number', max: 500, warn: 0, size: 72, color: '#E0E0E0' }]] };
+FACE_PRESETS.pCarSprint = { name: '0-100 timer', icon: 'gauge', parts: [['gauge', { name: '0-100 timer', what: 'sprint', look: 'number', max: 15, warn: 0, size: 72, color: '#FF5252' }]] };
+FACE_PRESETS.pCarEconomy = { name: 'Fuel use', icon: 'gauge', parts: [['gauge', { name: 'Fuel use', what: 'economy', look: 'arc', max: 20, warn: 0, size: 72, color: '#81C784' }]] };
 // The agent: a piece a look (Layers → Agent)
 FACE_PRESETS.pAgentFace = { name: 'Dot face', icon: 'agent', parts: [['agent', { name: 'Dot face', look: 'face', mood: 'happy' }]] };
 FACE_PRESETS.pAgentOrb = { name: 'Dot orb', icon: 'agent', parts: [['agent', { name: 'Dot orb', look: 'orb', mood: 'think' }]] };

@@ -14,10 +14,22 @@ enum : uint8_t { GG_DIAL, GG_ARC, GG_BAR, GG_NUMBER, GG_SPORT };
 enum : uint8_t { GG_N_LINE, GG_N_THIN, GG_N_WIDE, GG_N_TAPER };
 #define GG_TICKS 25   // Sport: the scale's ticks (a number at every fourth)
 #define GG_GLOW 14    // Sport: the needle's glow
-static const float GG_MIN[GG_N] = {0, 0, 40, 40, -20, 10, 0, -1, 0};
-static const float GG_MAX[GG_N] = {8000, 260, 130, 150, 80, 16, 100, 2, 100};
+static const float GG_MIN[GG_N] = {0, 0, 40, 40, -20, 10, 0, -1, 0, 0, -10, 0, 0.6f, -20, 0, 0, 0, 0, 0, 0, 0};
+static const float GG_MAX[GG_N] = {8000, 260, 130, 150, 80, 16, 100, 2, 100,
+                                   100, 50, 250, 1.4f, 50, 1000, 2000, 30, 20, 500, 15000, 15};
 static const char *const GG_LABEL[GG_N] = {"RPM", "KM/H", "COOLANT \xC2\xB0" "C", "OIL \xC2\xB0" "C", "INTAKE \xC2\xB0" "C",
-                                           "BATTERY V", "THROTTLE %", "BOOST BAR", "FUEL %"};
+                                           "BATTERY V", "THROTTLE %", "BOOST BAR", "FUEL %",
+                                           "LOAD %", "TIMING \xC2\xB0", "MAF G/S", "LAMBDA", "OUTSIDE \xC2\xB0" "C",
+                                           "EGT \xC2\xB0" "C", "RAIL BAR", "FUEL L/H", "L/100 KM", "TRIP KM",
+                                           "KM TO SERVICE", "0-100 S"};
+// Its warning is under the line, not over it: low fuel, the oil change close
+static inline bool gg_low_warn(int what) { return what == GG_FUEL || what == GG_SERVICE; }
+// One decimal (else whole numbers); two for λ
+static inline int gg_decimals(int what) {
+  return what == GG_LAMBDA ? 2
+         : (what == GG_VOLTS || what == GG_BOOST || what == GG_MAF || what == GG_FUELRATE || what == GG_ECONOMY ||
+            what == GG_TRIP || what == GG_SPRINT) ? 1 : 0;
+}
 
 #define GG_CAPS 48
 struct GgCap {
@@ -34,6 +46,7 @@ struct GgRun {
   bool has = false;  // (no NAN: the build's fast math takes isnan for false)
   uint32_t t = 0;
   float mid1 = 0, mid2 = 0;
+  bool was_hot = false;  // (past the warning last frame: the beep — once, as it gets there)
   float peak = 0;  // the highest of late: held 2 s, then it sinks back to the needle
   uint32_t peak_t = 0;
   char tl[9][8];  // Sport: the scale's numbers
@@ -46,6 +59,35 @@ struct GgRun {
   int nsplit = 0;      // Sport: the items drawn under the needle (the rest — over it)
 };
 
+// The warning's beeps: three short ones at 1.6 kHz over everything else (sound.h's alert), unless something has it
+#if defined(SND_H) && !defined(__EMSCRIPTEN__)
+static volatile int gg_tone_i = 1 << 30;
+static float gg_tone_ph;
+static bool gg_beeps = true;
+static int gg_beep_fill(int16_t *out, int n) {
+  const int rate = snd_rate ? snd_rate : 22050, on = rate / 12, every = rate / 6, total = every * 2 + on;
+  if (gg_tone_i >= total) return 0;
+  int k = 0;
+  for (; k < n && gg_tone_i < total; k++, gg_tone_i++) {
+    const int in = gg_tone_i % every;
+    const float env = in < on ? fminf(1, fminf(in, on - in) / (rate * 0.004f)) : 0;
+    gg_tone_ph += 2 * HALO_PI * 1600 / rate;
+    if (gg_tone_ph > 2 * HALO_PI) gg_tone_ph -= 2 * HALO_PI;
+    out[k] = (int16_t)(env * 12000 * sinf(gg_tone_ph));
+  }
+  return k;
+}
+static void gg_beep() {
+  if (!gg_beeps) return;
+  if (!snd_alert) snd_alert = gg_beep_fill;
+  if (snd_alert != gg_beep_fill) return;  // (Pomodoro has it)
+  snd_begin(22050);
+  gg_tone_i = 0;
+}
+#else
+static void gg_beep() {}
+#endif
+
 static float gg_demo(int what, float t) {
   const float rev = 0.5f - 0.5f * cosf(t * 0.9f);
   switch (what) {
@@ -57,6 +99,18 @@ static float gg_demo(int what, float t) {
     case GG_VOLTS: return 14.1f + 0.25f * sinf(t * 0.3f);
     case GG_THROTTLE: return 100 * rev;
     case GG_BOOST: return -0.6f + 1.8f * rev;
+    case GG_LOAD: return 15 + 70 * rev;
+    case GG_TIMING: return 8 + 22 * (1 - rev);
+    case GG_MAF: return 4 + 120 * rev * rev;
+    case GG_LAMBDA: return 1 - 0.18f * rev * rev + 0.02f * sinf(t * 3);
+    case GG_AMBIENT: return 12 + sinf(t * 0.02f);
+    case GG_EGT: return 380 + 420 * rev;
+    case GG_RAIL: return 300 + 1300 * rev;
+    case GG_FUELRATE: return 1 + 18 * rev * rev;
+    case GG_ECONOMY: return 6.5f + 5 * rev * rev;
+    case GG_TRIP: return 23.4f + t * 0.02f;
+    case GG_SERVICE: return 3250 - t * 0.02f;
+    case GG_SPRINT: return 7.84f;
     default: return 64 - 2 * sinf(t * 0.05f);
   }
 }
@@ -68,7 +122,10 @@ static bool gg_demo_on() {
 #endif
 }
 static bool gg_value(int what, float *v) {  // false — no fresh number from the car
-  if (gg_demo_on()) return *v = gg_demo(what, halo_ms() / 1000.0f), true;
+  if (gg_demo_on() && what < GG_TRIP) return *v = gg_demo(what, halo_ms() / 1000.0f), true;
+#ifdef __EMSCRIPTEN__
+  return *v = gg_demo(what, halo_ms() / 1000.0f), true;  // (the editor: the trip and the rest made up too)
+#endif
   const uint32_t at = cn_at[what];
   if (!at || halo_ms() - at >= 3000) return false;
   return *v = cn_val[what], true;
@@ -84,6 +141,13 @@ static void gg_layer_build(const FaceScreen &S, int i) {
   R.gg = new GgRun();
   if (L.font) R.gg->mid1 = halo_text_mid(*L.font, "0");
   if (L.font2) R.gg->mid2 = halo_text_mid(*L.font2, "A");
+#if defined(SND_H) && !defined(__EMSCRIPTEN__)
+  static bool cmd;
+  if (!cmd) cmd = true, halo_command("beeps", [](const char *a) {  // beeps on|off — the warning's sound
+    if (*a) gg_beeps = strcmp(a, "off") != 0;
+    LOG("beeps: %s\n", gg_beeps ? "on" : "off");
+  });
+#endif
   // The style: "NNNNNNFFFFFFBBBBBBTTTTTTXXXXXXsg" (see GgRun)
   GgRun &G = *R.gg;
   const char *st = L.sub ? L.sub : "";
@@ -190,8 +254,10 @@ static void gg_layout(const FaceScreen &S, int i, float a, const HaloView &v0) {
   GgRun *G = R.gg;
   R.box[0] = R.box[1] = 0, R.box[2] = R.box[3] = -1;
   if (!G) return;
-  const int what = constrain((int)L.p2 % 16, 0, GG_N - 1), look = constrain((int)L.p2 / 16, 0, 4);
-  cn_want |= 1u << what;
+  const int what = constrain((int)L.p2 % 32, 0, GG_N - 1), look = constrain((int)L.p2 / 32, 0, 4);
+  // What the ECU is asked for: the value, or what it is worked out from
+  cn_want |= what < GG_ASKED ? 1u << what : what == GG_ECONOMY ? 1u << GG_FUELRATE | 1u << GG_SPEED : 1u << GG_SPEED;
+  if (what == GG_SERVICE && L.p > 0) cn_service_km = L.p;  // (its top of scale — the interval)
   HaloView v = v0;
   v.x += L.dx * v0.s, v.y += L.dy * v0.s;
   const float k = L.k, mn = GG_MIN[what], mx = L.p > mn ? L.p : GG_MAX[what], thr = L.p3;
@@ -209,11 +275,16 @@ static void gg_layout(const FaceScreen &S, int i, float a, const HaloView &v0) {
   else if (now - G->peak_t > 2000) G->peak = fmaxf(sv, G->peak - (mx - mn) * 0.2f * dt);  // (a fifth of the scale a second)
   const float pfrac = fminf(1, fmaxf(0, (G->peak - mn) / (mx - mn)));
   const bool peak_on = G->has && pfrac - frac > 0.012f;
-  const bool hot = thr > 0 && ok && val >= thr;
+  const bool hot = thr > 0 && ok && (gg_low_warn(what) ? val <= thr : val >= thr);
+  // Past the warning: the number blinks, and the speaker beeps three times as it gets there
+  const float an = hot && (now / 250) % 2 ? 0.3f : 1;
+  if (hot && !G->was_hot) gg_beep();
+  G->was_hot = hot;
   const uint32_t fill = hot ? L.color3 : L.color, needle = hot ? L.color3 : G->own_needle ? G->c_needle : L.color;
   const char *name = L.text && *L.text ? L.text : GG_LABEL[what];  // (the editor's own words, or the value's)
   if (!ok) snprintf(G->num, sizeof(G->num), "--");
-  else if (what == GG_VOLTS || what == GG_BOOST) snprintf(G->num, sizeof(G->num), "%.1f", fabsf(val) < 0.05f ? 0.0f : val);  // (no "-0.0")
+  else if (gg_decimals(what)) snprintf(G->num, sizeof(G->num), gg_decimals(what) == 2 ? "%.2f" : "%.1f",
+                                       fabsf(val) < 0.05f ? 0.0f : val);  // (no "-0.0")
   else snprintf(G->num, sizeof(G->num), "%d", (int)lroundf(val));
   snprintf(G->lab, sizeof(G->lab), "%s%s", name, gg_demo_on() ? " DEMO" : "");
   const float cx = CX, cy = CY;
@@ -245,10 +316,10 @@ static void gg_layout(const FaceScreen &S, int i, float a, const HaloView &v0) {
           gg_dot(it[12 + j], cx + rr * s, cy - rr * c, (G->needle == GG_N_TAPER ? 7 - 5.5f * q : (5.5f - 2.8f * q) * nw) * k, needle, a, v);
         }
         gg_dot(it[12 + GG_NEEDLE], cx, cy, 13 * k, 0xE8E8E8, a, v);
-        gg_text(it[33], L.font, G->num, G->mid1, cx, cy + 0.52f * R0, hot ? L.color3 : G->c_nums, a, v);
+        gg_text(it[33], L.font, G->num, G->mid1, cx, cy + 0.52f * R0, hot ? L.color3 : G->c_nums, a * an, v);
         gg_text(it[34], L.font2, G->lab, G->mid2, cx, cy + 0.52f * R0 + fs * 0.62f + fs2 * 0.5f, 0x9E9E9E, a, v);
       } else {
-        gg_text(it[33], L.font, G->num, G->mid1, cx, cy - fs * 0.1f, hot ? L.color3 : G->c_nums, a, v);
+        gg_text(it[33], L.font, G->num, G->mid1, cx, cy - fs * 0.1f, hot ? L.color3 : G->c_nums, a * an, v);
         gg_text(it[34], L.font2, G->lab, G->mid2, cx, cy + fs * 0.55f + fs2 * 0.5f, 0x9E9E9E, a, v);
       }
       break;
@@ -258,7 +329,7 @@ static void gg_layout(const FaceScreen &S, int i, float a, const HaloView &v0) {
       gg_bar(it[0], cx, y, bw, bh, L.color2, a, v);
       gg_bar(it[1], x0 + bw * frac / 2, y, fmaxf(bh, bw * frac), bh, fill, frac > 0.002f ? a : 0, v);
       if (thr > mn && thr < mx) gg_bar(it[2], x0 + bw * (thr - mn) / (mx - mn), y, 3 * k, bh + 14 * k, L.color3, a, v);
-      gg_text(it[33], L.font, G->num, G->mid1, cx, y - bh / 2 - 12 * k - fs * 0.4f, hot ? L.color3 : G->c_nums, a, v);
+      gg_text(it[33], L.font, G->num, G->mid1, cx, y - bh / 2 - 12 * k - fs * 0.4f, hot ? L.color3 : G->c_nums, a * an, v);
       gg_text(it[34], L.font2, G->lab, G->mid2, cx, y + bh / 2 + 10 * k + fs2 * 0.5f, 0x9E9E9E, a, v);
       break;
     }
@@ -293,7 +364,7 @@ static void gg_layout(const FaceScreen &S, int i, float a, const HaloView &v0) {
       }
       for (int j = nl; j < 9; j++) it[n++].alpha = 0;
       snprintf(G->lab, sizeof(G->lab), "%s%s%s", name, kilo && name == GG_LABEL[what] ? " x1000" : "", gg_demo_on() ? " DEMO" : "");
-      gg_text(it[n++], L.font, G->num, G->mid1, cx, cy + 0.56f * RF, hot ? L.color3 : G->c_nums, a, v, &face);
+      gg_text(it[n++], L.font, G->num, G->mid1, cx, cy + 0.56f * RF, hot ? L.color3 : G->c_nums, a * an, v, &face);
       gg_text(it[n++], L.font2, G->lab, G->mid2, cx, cy + 0.56f * RF + fs * 0.55f + fs2 * 0.45f, 0x9E9E9E, a, v, &face);
       G->nsplit = n;  // over the needle: the hub
       // The needle: a faint wide glow, the needle, a bright core, from a short tail behind the hub to the sweep
@@ -322,7 +393,7 @@ static void gg_layout(const FaceScreen &S, int i, float a, const HaloView &v0) {
     }
     default: {  // the number alone: its words above
       gg_text(it[34], L.font2, G->lab, G->mid2, cx, cy - fs * 0.5f - fs2 * 0.6f, 0x9E9E9E, a, v);
-      gg_text(it[33], L.font, G->num, G->mid1, cx, cy, hot ? L.color3 : L.color, a, v);
+      gg_text(it[33], L.font, G->num, G->mid1, cx, cy, hot ? L.color3 : L.color, a * an, v);
       break;
     }
   }

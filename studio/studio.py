@@ -204,7 +204,8 @@ AGENT_MOODS = {"face": ("idle", "happy", "laugh", "angry", "sad", "surprised", "
                "orb": ("idle", "listen", "think", "search", "speak", "happy", "angry", "sad", "surprised", "done", "error", "sleep")}
 LOOKS["agent"] = AGENT_LOOKS
 # The car's gauges (gauge.h, can.h): what one shows (GG_RPM … — the same order) and its look (GG_DIAL …)
-GAUGES = ("rpm", "speed", "coolant", "oil", "intake", "volts", "throttle", "boost", "fuel")
+GAUGES = ("rpm", "speed", "coolant", "oil", "intake", "volts", "throttle", "boost", "fuel",
+          "load", "timing", "maf", "lambda", "ambient", "egt", "rail", "fuelrate", "economy", "trip", "service", "sprint")
 GAUGE_LOOKS = ("dial", "arc", "bar", "number", "sport")
 NEEDLES = ("line", "thin", "wide", "taper")  # a gauge's needle (gauge.h GG_N_LINE …)
 
@@ -1447,8 +1448,8 @@ def font2_spec(layer, rect=False):
     if layer["type"] in WXW_SMALL:  # (the weather widgets' small words)
         return f"GoogleSansFlex.ttf  {layer['size2']}  {WXW_SMALL[layer['type']]}  @wght=620,wdth=104,ROND=100"
     if layer["type"] == "gauge":  # (a car gauge's words: RPM, OIL °C, … DEMO)
-        extra = "".join(sorted(set(layer.get("label", "")) - set('ABCDEFHIKLMNOPRSTUVY%/ 0123456789-.x"\\')))
-        return f'GoogleSansFlex.ttf  {layer["size2"]}  "ABCDEFHIKLMNOPRSTUVY%°/ 0123456789-.x{extra}"  @wght=620,wdth=104,ROND=100'
+        extra = "".join(sorted(set(layer.get("label", "")) - set('ABCDEFGHIKLMNOPRSTUVY%/ 0123456789-.x"\\')))
+        return f'GoogleSansFlex.ttf  {layer["size2"]}  "ABCDEFGHIKLMNOPRSTUVY%°/ 0123456789-.x{extra}"  @wght=620,wdth=104,ROND=100'
     if layer["type"] == "rname":  # (a long name: three lines, smaller — as 32 px is to 52)
         small = dict(layer, size=max(8, round(layer["size"] * 32 / 52)))
         return font_spec(small, rect)
@@ -1614,7 +1615,7 @@ def layer_numbers(layer):
         p2 = AGENT_LOOKS.index(layer["look"])
         p3 = 12 if layer["mood"] == "all" else AGENT_MOODS[layer["look"]].index(layer["mood"])
     elif kind == "gauge":  # a car's gauge (gauge.h): what it shows + 16 × its look; the warning (the top goes in p)
-        p2 = GAUGES.index(layer["what"]) + 16 * GAUGE_LOOKS.index(layer["look"])
+        p2 = GAUGES.index(layer["what"]) + 32 * GAUGE_LOOKS.index(layer["look"])
         p3 = layer.get("warn", 0)
     elif kind == "rname":  # the station's top line: its width (a word that doesn't fit there goes down)
         p2 = layer["span2"]
@@ -1679,7 +1680,7 @@ def write_sketch(project, folder, meta=None):
                      "pixelart.h", "parrot.h", "bt.h", "wxfetch.h", "settings.h", "stepscreen.h", "widgets.h", "widgets_rect.h", "wxwidgets.h",
                      "music.h", "music_sd.h", "player.h", "pomodoro.h", "pomodoro_rect.h", "sound.h", "volume.h", "recorder.h", "radio.h", "radio_net.h", "radio_rect.h", "video.h", "video_hw.h", "video_net.h", "snake.h", "games.h", "game_dots.h",
                      "game_space.h", "game_iso.h", "live.h", "device.h", "hello.h", "wifiscan.h", "shade_rect.h", "shade_round.h",
-                     "sclock.h", "agent.h", "gauge.h", "can.h"):
+                     "sclock.h", "agent.h", "gauge.h", "can.h", "elm.h"):
             shutil.copy(os.path.join(FIRMWARE, name), os.path.join(folder, name))
     fonts, icons = {}, {}  # spec -> name, (set, scale) -> name
     all_layers = [layer for scr in screens for layer in scr["layers"]]

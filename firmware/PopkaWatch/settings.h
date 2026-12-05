@@ -722,7 +722,7 @@ static void battery_draw() {
 #endif
 
 // ---------- Music: HaloWatch's player and its music, one to one; the Recorder ----------
-#if HAS_MUSIC || HAS_RECORDER || HAS_VIDEO || HAS_RADIO || (HAS_POMODORO && !defined(HALO_NO_SPEAKER))
+#if HAS_MUSIC || HAS_RECORDER || HAS_VIDEO || HAS_RADIO || ((HAS_POMODORO || HAS_GAUGE) && !defined(HALO_NO_SPEAKER))
 #include "sound.h"   // one speaker for both: the recorder's playback first, else the music
 #endif
 #if HAS_MUSIC || HAS_RECORDER || HAS_SHADE || HAS_RADIO
